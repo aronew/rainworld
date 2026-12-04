@@ -52,7 +52,7 @@ class Game {
     else { this.renderer.fade = clamp(T.t / (D * 1.4), 0, 1); if (T.t >= D * 1.4) { this.renderer.fade = 1; this.trans = null; } } }
 
   // ---------- frame ----------
-  frame(t) { const real = Math.min(0.05, (t - this.last) / 1000); this.last = t; this.advance(real); requestAnimationFrame(t => this.frame(t)); }
+  frame(t) { const real = Math.max(0, Math.min(0.05, (t - this.last) / 1000)); this.last = t; this.advance(real); requestAnimationFrame(t => this.frame(t)); }
   advance(real) {
     if (this.hitstop > 0) { this.hitstop -= real; this.input.update(); this._late(0); } else { this.acc += real; let n = 0; while (this.acc >= STEP && n++ < 8) { this.acc -= STEP; this.input.update(); this.step(STEP); } if (n > 8) this.acc = 0; this._late(real); }
     this.renderer.render(real, this.view.waterMats); this.frames++; }
