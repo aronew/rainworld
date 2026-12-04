@@ -22,7 +22,6 @@ class BossStalker extends Stalker {
     if (prev === 'chase' && this.state === 'crouch') this.combo = (s.multi || 0) + (rage ? 1 : 0);
     if (this.state === 'chase' && this.onGround && this.tState > 0.9) { const r = Math.random(); if (r < dt * 0.9 && Math.abs(this.dyP()) < 2) this.go('dashWind'); else if (s.debris && r < dt * 1.3) this.go('yowl'); } }
   debris(n) { const r = this.room; for (let i = 0; i < n; i++) { const x = clamp(this.P.x + (Math.random() - 0.5) * 16, 2, r.w - 2); let y = Math.floor(this.P.y) + 2; while (y < r.h - 1 && !r.solid(Math.floor(x), y)) y++; setTimeout(() => { if (this.remove) return; this.stage.burst(x, y - 0.2, 5, 0xb8ad96, 3); this.stage.enemyShot({ x, y: y - 0.4, vx: 0, vy: -1, grav: 30, color: 0xb8ad96, r: 0.3, life: 3 }); }, 150 + i * 130); } }
-  draw(dt) { super.draw(dt); if (this.state === 'dash' || this.state === 'dashWind') this.snarl = 1; }
 }
 
 // ---- The Night Regent (owl): the bird, with a slam that throws a shock along the roof and a fan of feather darts ----
@@ -107,7 +106,7 @@ const cat = (o) => ({ cls: BossStalker, head: 'cat', walk: 2, swipeRange: 2, pou
 const BOSSES = {
   'Old Pale, the Sewer Gator': { cls: Gator, key: 'gator', R: ramp(0x5a5a50, 0x98988a, 0xc8c8b8, 0xeeeee0) },
   'The Heron of the Weir': { cls: Heron, key: 'heron', R: ramp(0x2a3038, 0x58626e, 0x8894a0, 0xc0c8d0) },
-  'Coil, the Pump Serpent': { cls: BossSnake, key: 'coil', R: ramp(0x1a0c08, 0x4a2010, 0x8a4418, 0xd08430), len: 30, spacing: 0.4, r: 0.42, taper: true, seg: { belly: [[226, 200, 140], [244, 228, 180]], band: [30, 12, 6] }, speed: 2.4, reach: 6.5, wind: 0.62, sight: 40, hw: 0.6, h: 1.0, mass: 8, eye: 0x9be06a, eyeC: [155, 224, 106] },
+  'Coil, the Pump Serpent': { cls: BossSnake, key: 'coil', R: ramp(0x1a0c08, 0x4a2010, 0x8a4418, 0xd08430), len: 30, spacing: 0.4, r: 0.42, taper: true, pattern: 'diamond', seg: { belly: [[226, 200, 140], [244, 228, 180]], band: [30, 12, 6] }, speed: 2.4, reach: 6.5, wind: 0.62, sight: 40, hw: 0.6, h: 1.0, mass: 8, eye: 0x9be06a, eyeC: [155, 224, 106] },
   'Slick, the Platform Mink': { cls: BossStalker, key: 'slick', scale: 1.7, R: ramp(0x0c0808, 0x241816, 0x443028, 0x6c5040), belly: [[120, 96, 76], [170, 140, 112]], head: 'mink', long: 1.25, slim: 0.72, shortLeg: 0.62, headK: 0.85, walk: 3, run: 10.5, swipeRange: 2.6, pounceRange: 12, wind: 0.34, rest: 0.4, cool: 0.3, mass: 6, tailUp: 0.25, tailR: 3.4, tailTaper: 0.2, tailN: 7, cry: 'hiss', multi: 1, dash: 24, sight: 40 },
   'Duchess, the House Cat': cat({ key: 'duchess', scale: 2.5, R: ramp(0x2c2a30, 0x6a666e, 0xa8a4a8, 0xe6e2e0), stripes: 0, belly: [[240, 238, 236], [252, 252, 250]], run: 7.5, swipeRange: 4.2, mass: 12, multi: 0, dash: 19, debris: true, landWave: true, sight: 40, eye: 0x7ac8ff, eyeRGB: [122, 200, 255], rest: 0.7 }),
   'The Night Regent, Great Owl': { cls: BossBird, key: 'regent', kind: 'owl', scale: 2.4, R: ramp(0x1c1814, 0x4a3e30, 0x80705a, 0xc0b090), belly: [[200, 186, 160], [232, 222, 200]], tip: [30, 26, 22], tailTip: [30, 26, 22], beak: [60, 54, 40], speed: 8, dive: 21, height: 6.5, wind: 0.6, stoop: true, cool: 1.5, radius: 3, noPerch: true, mass: 9, eye: 0xffb030, eyeRGB: [255, 176, 48], wingK: 1.15, headK: 1.25, sight: 60 },

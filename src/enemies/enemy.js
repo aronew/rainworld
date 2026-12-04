@@ -1,5 +1,5 @@
 // The rat's predators. One base class with shared physics and hit reactions, and an archetype per way of moving.
-import { Rig } from './rig.js';
+import { Rig, smoothChain } from './rig.js';
 import { ramp } from './pix.js';
 import * as Art from './art.js';
 import { ORDER } from '../roomview.js';
@@ -113,16 +113,44 @@ class Swimmer extends Critter {
 
 // ---------- long bodies: centipedes and snakes ----------
 class Chain extends Enemy {
-  build() { const s = this.spec, R = s.R; this.n = s.len; this.sp = s.spacing; this.nodes = []; for (let i = 0; i < this.n; i++) this.nodes.push({ x: this.x - this.face * i * this.sp, y: this.y + s.r }); this.segs = [];
-    const seg = art(s.key + 'seg', () => Art.bodySeg(s.r * TILE, R, s.seg)); const head = art(s.key + 'head', () => s.centi ? Art.centiHead(s.r * TILE, R) : Art.snakeHead(s.r * TILE * 1.25, R, s.eyeC));
-    for (let i = this.n - 1; i >= 1; i--) { const k = i / (this.n - 1), sc = s.taper ? 1 - Math.max(0, k - 0.55) * 1.5 : 1; this.segs.push({ i, part: this.rig.add(seg, -i), sc: Math.max(0.35, sc) }); } this.head = this.rig.add(head, 1); if (!s.centi) this.glow = this.rig.eye(s.eye || EYE, 0.2, 0.8); this.headOff = 0; this.rear = 0; }
+  build() {
+    const s = this.spec, R = s.R, key = s.key, rPx = this.rPx = s.r * TILE; this.n = s.len; this.sp = s.spacing; this.nodes = []; for (let i = 0; i < this.n; i++) this.nodes.push({ x: this.x - this.face * i * this.sp, y: this.y + s.r });
+    // the body is one tube repainted each frame (rig Ribbon); the head is a baked sheet of tilts and expressions
+    this.skin = art(key + 'skin', () => s.centi ? Art.centiSkin(s, s.spacing * TILE) : Art.snakeSkin(s, rPx));
+    const head = art(key + 'head', () => s.centi ? Art.centiHead(rPx, R, s.seg.legCol) : Art.snakeHead(rPx * 1.25, s, s.eyeC));
+    const len = this.n * this.sp * TILE, legPad = s.centi ? rPx * 2.2 * (s.seg.legK || 1) : 0, W = Math.ceil(len + rPx * 4 + legPad * 2 + 16), H = Math.min(W, Math.ceil(len * 0.5 + rPx * 6 + legPad + 80));
+    this.pBody = this.rig.ribbon(W, H, 0); this.head = this.rig.add(head, 1); if (!s.centi) this.glow = this.rig.eye(s.eye || EYE, 0.07 * Math.sqrt(rPx / 5), 0.55); this.headOff = 0; this.rear = 0; this.slither = this.seed * 6;
+  }
   follow() { const N = this.nodes, r = this.room; for (let i = 1; i < this.n; i++) { const a = N[i - 1], b = N[i]; let dx = b.x - a.x, dy = b.y - a.y; const d = Math.hypot(dx, dy) || 1; b.x = a.x + dx / d * this.sp; b.y = a.y + dy / d * this.sp; // rest on the floor
       if (!this.spec.fly) { b.y -= 0.05; const fy = Math.floor(b.y - this.spec.r); if (r.solid(Math.floor(b.x), fy)) b.y = fy + 1 + this.spec.r; } } }
   hurtBoxes() { const r = this.spec.r + 0.25, out = []; const n = this.spec.centi ? this.n : Math.min(this.n, 7); for (let i = 0; i < n; i += 2) { const p = this.nodes[i]; out.push({ x0: p.x - r - 0.3, y0: p.y - r, x1: p.x + r + 0.3, y1: p.y + r + 0.2 }); } return out; }
   hitBoxes() { const r = this.spec.r * 0.8, out = []; const n = this.spec.centi ? this.n : 3; for (let i = 0; i < n; i += (this.spec.centi ? 2 : 1)) { const p = this.nodes[i]; out.push({ x0: p.x - r, y0: p.y - r, x1: p.x + r, y1: p.y + r }); } return out; }
-  place(dt) { const N = this.nodes, s = this.spec; N[0].x = this.x + this.face * this.headOff; N[0].y = this.y + s.r + this.rear; this.follow();
-    for (const sg of this.segs) { const p = N[sg.i], q = N[sg.i - 1]; let a = Math.atan2(q.y - p.y, q.x - p.x); const wig = s.centi ? 0 : Math.sin(this.t * 7 - sg.i * 0.9) * 0.05 * Math.min(1, Math.abs(this.vx)); const fl = Math.cos(a) < 0 ? -1 : 1; if (fl < 0) a = Math.PI - a; sg.part.set(p.x, p.y + wig, fl > 0 ? a : -a, fl, s.centi ? (Math.floor(this.t * (4 + Math.abs(this.vx) * 3) + sg.i) & 1) : (sg.i & 1), sg.sc, sg.sc); }
-    const hf = this.state === 'strike' || this.state === 'hold' || this.state === 'windup' && this.tState > 0.3 ? 1 : 0; let ha = Math.atan2(N[0].y - N[1].y, (N[0].x - N[1].x) * this.face) * 0.6; this.head.set(N[0].x, N[0].y, this.dead ? 0 : ha, this.face, hf); if (this.glow) { const e = this.head.point(this.head.src.eye[0], this.head.src.eye[1]); this.glow.position.set(e[0], e[1], 0); } }
+  place(dt) {
+    const N = this.nodes, s = this.spec, f = this.face, n = this.n, rPx = this.rPx, rb = this.pBody, skin = this.skin; N[0].x = this.x + f * this.headOff; N[0].y = this.y + s.r + this.rear; this.follow();
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const p of N) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); }
+    rb.begin((x0 + x1) / 2, Math.min((y0 + y1) / 2, y0 + rb.h / TILE / 2 - s.r - 0.3)); const mv = Math.min(1, Math.abs(this.vx) / 1.2); this.slither += Math.abs(this.vx) * dt * (s.centi ? 7 : 4.5);
+    if (s.centi) {
+      // plated body with a pair of legs per plate, stepping in a wave that runs down the animal
+      const legL = rPx * 1.7 * (s.seg.legK || 1), near = s.seg.legCol, far = near.map(v => v * 0.5), high = (s.seg.legK || 1) > 1.5, pts = [];
+      const leg = (p, a, c, back) => { const hx = rb.px(p.x), hy = rb.py(p.y) - rPx * 0.25, fy = rb.py(p.y) - rPx + Math.max(0, Math.sin(a)) * legL * 0.3, sx = (Math.cos(a) * 0.55 + (back ? 0.2 : 0)) * legL * f - f * legL * 0.15, kx = hx + sx * 0.45, ky = hy + legL * (high ? 0.62 : 0.2); rb.line(hx, hy, kx, ky, c); rb.line(kx, ky, hx + sx, fy, c); if (high) rb.put(kx, ky, near.map(v => v * 0.75), 253); };
+      for (let i = 1; i < n; i++) leg(N[i], this.slither - i * 0.85 + Math.PI, far, true);
+      for (let i = 0; i < n; i++) { const p = N[i], tail = i > n - 3 ? 1 - (i - (n - 3)) * 0.2 : 1; pts.push([rb.px(p.x), rb.py(p.y) - rPx * 0.12 + Math.sin(this.slither * 0.5 - i * 0.6) * 0.5 * mv, rPx * 0.9 * tail]); }
+      const T = N[n - 1], tx = rb.px(T.x), ty = rb.py(T.y); for (const [dy, c] of [[0.5, far], [0.1, near]]) rb.line(tx, ty, tx - f * legL * 1.5, ty + legL * dy - rPx * 0.3, c);
+      rb.tube(smoothChain(pts, 2), skin.R, { down: f, pat: skin.pat, s0: s.spacing * TILE * 0.5 });
+      for (let i = 1; i < n; i++) leg(N[i], this.slither - i * 0.85, near, false);
+    } else {
+      // a slow wave travels down the body as it moves; the neck is narrower than the head, the tail runs to a point
+      const calm = this.state === 'idle' || this.state === 'retract' ? 1 : 0.35, pts = [];
+      for (let i = 0; i < n; i++) { const p = N[i], u = i / (n - 1), env = Math.min(1, Math.max(0, (i - 1) / 3)) * (1 - 0.45 * u), wave = (0.5 + 0.5 * Math.sin(this.slither - i * 0.95)) * rPx * 1.05 * env * (0.22 + 0.78 * mv) * calm;
+        const taper = s.taper ? Math.max(0.24, 1 - Math.max(0, u - 0.45) * 1.5) : 1, neck = i === 0 ? 0.8 : i === 1 ? 0.84 : i === 2 ? 0.93 : 1; pts.push([rb.px(p.x), rb.py(p.y) + wave, Math.max(1.2, rPx * taper * neck)]); }
+      rb.tube(smoothChain(pts, 2), skin.R, { down: f, pat: skin.pat });
+    }
+    rb.end(skin.ink);
+    const open = this.state === 'strike' || this.state === 'hold' || this.state === 'volley' || this.state === 'spit' || this.state === 'windup' && this.tState > 0.3, ha = this.dead ? 0 : Math.atan2(N[0].y - N[1].y, (N[0].x - N[1].x) * f) * 0.6;
+    if (s.centi) this.head.set(N[0].x, N[0].y - s.r * 0.12, ha, f, Math.floor(this.t * 3 + this.seed * 5) & 1);
+    else { const T = Art.SNAKE_TILTS, hf = (open ? 1 : Math.sin(this.t * 2.3 + this.seed * 9) > 0.8 ? 2 : 0) * T.length + clamp(Math.round((ha - T[0]) / 0.25), 0, T.length - 1); this.head.set(N[0].x, N[0].y, 0, f, hf);
+      const e = this.head.point(this.head.src.eyes[hf][0], this.head.src.eyes[hf][1]); this.glow.position.set(e[0], e[1], 0); this.glow.visible = !this.dead; }
+  }
   dying(dt) { this.vx = approach(this.vx, 0, 10 * dt); this.move(dt, true); this.rig.uAlpha.value = clamp(1 - (this.tState - 0.3) / 0.4, 0, 1); this.rig.uFlash.value = this.tState < 0.12 ? 1 : 0; for (const n of this.nodes) { n.y -= dt * 2; } this.place(dt); if (this.tState > 0.7) this.remove = true; }
   draw(dt) { this.place(dt); }
 }
@@ -143,12 +171,20 @@ class Snake extends Chain {
 
 // ---------- cats, minks and weasels ----------
 class Stalker extends Enemy {
-  build() { const s = this.spec, R = s.R, k = s.scale, far = dimR(R, 0.62); this.L = 44 * k * (s.long || 1); this.br = 8.5 * k * (s.slim || 1); this.legL = 15 * k * (s.shortLeg || 1); this.hs = 8.5 * k * (s.headK || 1);
-    const key = s.key; const body = art(key + 'b', () => Art.capsule(this.L, this.br * 1.05, this.br * 0.95, R, { fur: 14, belly: s.belly, stripes: s.stripes })); const lg = art(key + 'l', () => Art.leg(this.legL, 5.5 * k * (s.slim || 1), 3.6 * k, R)), lgF = art(key + 'lf', () => Art.leg(this.legL, 5.5 * k * (s.slim || 1), 3.6 * k, far));
-    const head = art(key + 'h', () => Art.mammalHead(this.hs, R, s.head || 'cat', s.eyeRGB)); this.tailN = s.tailN || 9; const tr = (s.tailR || 2.6) * k;
-    this.tail = []; for (let i = 0; i < this.tailN; i++) { const rr = Math.max(1.3, tr * (1 - i / this.tailN * (s.tailTaper ?? 0.45))); this.tail.push({ x: this.x, y: this.y + 1, px: this.x, py: this.y + 1, part: this.rig.add(art(key + 't' + i, () => Art.tailSeg(rr, i === this.tailN - 1 && s.tailTip ? s.tailTip : R)), -5) }); }
-    this.pLegF = [this.rig.add(lgF, -3), this.rig.add(lgF, -3)]; this.pBody = this.rig.add(body, 0); this.pLeg = [this.rig.add(lg, 2), this.rig.add(lg, 2)]; this.pHead = this.rig.add(head, 3); this.glow = this.rig.eye(s.eye || EYE, 0.3 * k, 1); this.glow2 = this.rig.eye(s.eye || EYE, 1.1 * k, 0.16);
-    this.hw = this.L / TILE / 2 * 0.8; this.h = (this.legL + this.br * 1.6) / TILE; this.stride = 0; this.crouchK = 0; this.pitch = 0; this.headA = 0; this.snarl = 0; }
+  build() {
+    const s = this.spec, k = s.scale, key = s.key;
+    // sizes as the hitbox has always used them; the art derives its own (slightly leggier) proportions from the same spec
+    this.L = 44 * k * (s.long || 1); this.br = 8.5 * k * (s.slim || 1); this.legL = 15 * k * (s.shortLeg || 1); this.hs = 8.5 * k * (s.headK || 1);
+    const S = this.S = art(key + 'S', () => Art.stalkerSpec(s)), body = art(key + 'b', () => Art.stalkerBody(S)), head = art(key + 'h', () => Art.stalkerHead(S)), R = s.R;
+    // tail: a verlet chain, repainted every frame as one shaded, outlined tube (see Ribbon)
+    this.tailN = s.tailN || 9; this.tailSeg = (s.tailSeg || 3.2) * k; this.tailR = (s.tailR || 2.6) * k * (1 + S.fluff * 0.6); this.tail = [];
+    for (let i = 0; i < this.tailN; i++) this.tail.push({ x: this.x, y: this.y + 1, px: this.x, py: this.y + 1 });
+    const span = Math.ceil(this.tailN * this.tailSeg + this.tailR + 6) * 2; this.pTail = this.rig.ribbon(span, span, -5);
+    this.tailRamps = { R, dark: [R[0].map(v => v * 0.72), R[0], R[1], R[2]], tip: s.tailTip || null, ink: Art.inkOf(R) };
+    this.pBody = this.rig.add(body, 0); this.pHead = this.rig.add(head, 3);
+    this.glow = this.rig.eye(s.eye || EYE, 0.085 * Math.sqrt(k), 0.6); this.glow2 = this.rig.eye(s.eye || EYE, 0.2 * Math.sqrt(k), 0.07);
+    this.hw = this.L / TILE / 2 * 0.8; this.h = (this.legL + this.br * 1.6) / TILE; this.stride = 0; this.headA = 0; this.snarl = 0; this.airA = 0;
+  }
   think(dt) { const s = this.spec, p = this.P, d = this.dxP(), ad = Math.abs(d), sees = this.sees(s.sight || 13, 6);
     switch (this.state) {
       case 'idle': { if (this.onGround && (this.wallAhead(this.face) || this.edge(this.face))) this.face = -this.face; this.vx = approach(this.vx, this.face * s.walk, 12 * dt); this.move(dt); if (sees || this.aggro) { this.aggro = true; this.go('notice'); this.face = d > 0 ? 1 : -1; this.game.audio.play(s.cry || 'meow', { vol: 0.6 }); } break; }
@@ -166,26 +202,36 @@ class Stalker extends Enemy {
   hitBoxes() { const out = [{ x0: this.x - this.hw * 0.8, y0: this.y + 0.1, x1: this.x + this.hw * 0.8, y1: this.y + this.h * 0.9 }]; if (this.state === 'swipe') out.push({ x0: this.face > 0 ? this.x : this.x - this.spec.swipeRange - 0.4, y0: this.y, x1: this.face > 0 ? this.x + this.spec.swipeRange + 0.4 : this.x, y1: this.y + this.h + 0.5 }); return out; }
   hurtBoxes() { return [{ x0: this.x - this.hw - 0.35, y0: this.y, x1: this.x + this.hw + 0.35, y1: this.y + this.h + 0.3 }]; }
   stunned(dt) { super.stunned(dt); }
-  draw(dt) { const s = this.spec, f = this.face, k = 1 / TILE, st = this.state; const air = !this.onGround; this.stride += Math.abs(this.vx) * dt * (2.2 / s.scale);
-    const wantC = st === 'crouch' || st === 'swipeWind' ? 1 : st === 'recover' ? 0.4 : st === 'notice' ? -0.25 : 0; this.crouchK = approach(this.crouchK, wantC, 7 * dt); const wantP = air ? clamp(Math.atan2(this.vy, Math.abs(this.vx) + 3), -0.7, 0.7) : st === 'crouch' ? -0.16 : 0; this.pitch = approach(this.pitch, this.dead ? 0.3 : wantP, 6 * dt);
-    const legH = this.legL * k * (1 - this.crouchK * 0.42), run = Math.abs(this.vx) > s.walk + 1, bob = Math.sin(this.stride * (run ? 2 : 2) * Math.PI) * (run ? 1.6 : 0.8) * k * (air ? 0 : 1);
-    const by = this.y + legH + this.br * k * 0.55 + bob, half = this.L * k / 2, c = Math.cos(this.pitch), sn = Math.sin(this.pitch);
-    const rump = [this.x - f * half * c, by - half * sn], chest = [this.x + f * half * c, by + half * sn];
-    this.pBody.set(rump[0], rump[1], this.pitch, f, 0);
-    // legs: a walk is a four-beat swing, a run gathers and stretches, a leap reaches
-    const ph = this.stride * Math.PI * 2; const sw = air ? 0 : (run ? 0.75 : 0.42) * Math.min(1, Math.abs(this.vx) / 1.5); const A = [Math.sin(ph) * sw, Math.sin(ph + Math.PI) * sw, Math.sin(ph + (run ? 0.6 : Math.PI / 2)) * sw, Math.sin(ph + Math.PI + (run ? 0.6 : Math.PI / 2)) * sw];
-    const reach = air ? clamp(this.vy * 0.05, -0.6, 0.9) : 0, cr = this.crouchK * 0.55; const sy = 1 - this.crouchK * 0.3;
-    const hipX = rump[0] + f * 5 * k * s.scale, hipY = rump[1] - 1 * k, shX = chest[0] - f * 4 * k * s.scale, shY = chest[1] - 2 * k; const swp = st === 'swipe' ? 1.5 - this.tState * 9 : st === 'swipeWind' ? -0.9 : 0;
-    this.pLegF[0].set(hipX - f * 2 * k, hipY, A[1] - reach - cr, f, 0, 1, sy); this.pLegF[1].set(shX - f * 2 * k, shY, A[3] + reach + cr * 0.6, f, 0, 1, sy);
-    this.pLeg[0].set(hipX, hipY, A[0] - reach - cr, f, 0, 1, sy); this.pLeg[1].set(shX, shY, (swp ? clamp(swp, -1.2, 1.6) : A[2] + reach + cr * 0.6), f, 0, 1, sy);
-    // head looks at the rat
-    const hx = chest[0] + f * this.br * k * 0.25, hy = chest[1] + this.br * k * (0.55 - this.crouchK * 0.5) + (st === 'notice' ? 2 * k : 0); let look = 0; if (this.aggro && !this.dead) look = clamp(Math.atan2(this.P.y + 0.4 - hy, Math.abs(this.P.x - hx) + 0.5), -0.6, 0.6); this.headA = approach(this.headA, look + this.pitch * 0.5, 5 * dt);
-    this.snarl = (st === 'pounce' || st === 'swipe' || st === 'swipeWind' || (st === 'crouch' && this.tState > s.wind * 0.6) || st === 'notice') ? 1 : 0; this.pHead.set(hx, hy, this.headA, f, this.snarl);
-    const e = this.pHead.point(this.pHead.src.eye[0], this.pHead.src.eye[1]); this.glow.position.set(e[0], e[1], 0); this.glow2.position.set(e[0], e[1], 0); this.glow.visible = this.glow2.visible = !this.dead;
+  draw(dt) {
+    const s = this.spec, f = this.face, k = 1 / TILE, st = this.state, B = this.pBody.src, A = B.anims, air = !this.onGround, sp = Math.abs(this.vx), run = sp > s.walk + 1;
+    // pick the body frame: the art is a hand-animated sheet, the feet advance exactly one stride per cycle
+    this.stride += sp * dt * TILE / (run ? B.strideRun : B.strideWalk); let fr, rot = 0;
+    const cyc = (a, n = A[a][1]) => A[a][0] + ((Math.floor(this.stride * n) % n) + n) % n;
+    if (this.dead) { fr = A.air[0] + 3; rot = (this.spin || 0) * 0.5; }
+    else if (air) { this.airA = approach(this.airA, clamp(Math.atan2(this.vy, sp + 3), -0.7, 0.7), 6 * dt); fr = A.air[0] + clamp(Math.round((0.6 - this.airA) / 0.3), 0, 4); }
+    else { this.airA = 0;
+      if (st === 'crouch') fr = this.tState < 0.06 ? A.half[0] : A.crouch[0] + (this.tState > s.wind * 0.4 ? Math.floor(this.t * 11) & 1 : 0);
+      else if (st === 'swipeWind') fr = A.swipe[0];
+      else if (st === 'swipe') fr = A.swipe[0] + (this.tState < 0.09 ? 1 : 2);
+      else if (st === 'notice') fr = A.notice[0];
+      else if (st === 'recover' && this.tState < 0.28) fr = A.half[0];
+      else if (sp > 0.35) fr = run ? cyc('run') : cyc('walk');
+      else fr = A.stand[0]; }
+    this.pBody.set(this.x, this.y, rot, f, fr);
+    // head: tracks the rat in five baked tilts, snarls when it means it
+    const hp = this.pBody.point(B.head[fr][0], B.head[fr][1]); let look = 0; if (this.aggro && !this.dead) look = clamp(Math.atan2(this.P.y + 0.4 - hp[1], Math.abs(this.P.x - hp[0]) + 0.5), -0.6, 0.6); this.headA = approach(this.headA, look + this.airA * 0.6, 5 * dt);
+    this.snarl = (st === 'pounce' || st === 'swipe' || st === 'swipeWind' || (st === 'crouch' && this.tState > s.wind * 0.6) || st === 'notice' || st === 'dash' || st === 'dashWind' || st === 'yowl') ? 1 : 0;
+    const hf = this.snarl * Art.TILTS.length + clamp(Math.round((this.headA + 0.5) / 0.25), 0, 4), H = this.pHead.src; this.pHead.set(hp[0], hp[1], rot, f, hf);
+    const e = this.pHead.point(H.eyes[hf][0], H.eyes[hf][1]); this.glow.position.set(e[0], e[1], 0); this.glow2.position.set(e[0], e[1], 0); this.glow.visible = this.glow2.visible = !this.dead;
     // tail: a trailing chain with a lazy curl, lashing when about to spring
-    const T = this.tail, seg = (s.tailSeg || 3.2) * s.scale * k; let ax = rump[0] - f * 1 * k, ay = rump[1] + this.br * k * 0.35; const lash = st === 'crouch' || st === 'swipeWind' ? Math.sin(this.t * 22) * 0.9 : Math.sin(this.t * 2.1 + this.seed * 5) * 0.35;
+    const T = this.tail, seg = this.tailSeg * k, tp = this.pBody.point(B.tail[fr][0], B.tail[fr][1]); let ax = tp[0], ay = tp[1]; const lash = st === 'crouch' || st === 'swipeWind' ? Math.sin(this.t * 22) * 0.9 : Math.sin(this.t * 2.1 + this.seed * 5) * 0.35;
     for (let i = 0; i < this.tailN; i++) { const n = T[i]; const vx = (n.x - n.px) * 0.9, vy = (n.y - n.py) * 0.9; n.px = n.x; n.py = n.y; const curl = (s.tailUp ?? 0.9) * (i / this.tailN) * 1.4 + lash * (i / this.tailN); n.x += vx - f * 0.012 + Math.cos(Math.PI / 2 + f * (Math.PI / 2 - curl * 0.9)) * 0.004; n.y += vy + (curl - 0.55) * 0.012;
-      let dx = n.x - ax, dy = n.y - ay; const dd = Math.hypot(dx, dy) || 1; n.x = ax + dx / dd * seg; n.y = ay + dy / dd * seg; if (this.room.solid(Math.floor(n.x), Math.floor(n.y - 0.08))) n.y = Math.floor(n.y - 0.08) + 1.08; n.part.set(n.x, n.y, 0, 1, 0); ax = n.x; ay = n.y; } }
+      let dx = n.x - ax, dy = n.y - ay; const dd = Math.hypot(dx, dy) || 1; n.x = ax + dx / dd * seg; n.y = ay + dy / dd * seg; if (this.room.solid(Math.floor(n.x), Math.floor(n.y - 0.08))) n.y = Math.floor(n.y - 0.08) + 1.08; ax = n.x; ay = n.y; }
+    const rb = this.pTail.begin(tp[0], tp[1]), TR = this.tailRamps, N = this.tailN, taper = s.tailTaper ?? 0.45, S = this.S, total = N * this.tailSeg, bushy = S.must || S.fluff;
+    const pts = [[rb.px(tp[0] + f * 3 * k), rb.py(tp[1]), this.tailR], [rb.px(tp[0]), rb.py(tp[1]), this.tailR]]; for (let i = 0; i < N; i++) { const u = (i + 1) / N; pts.push([rb.px(T[i].x), rb.py(T[i].y), Math.max(1.3, this.tailR * (bushy ? (0.8 + 0.5 * Math.sin(Math.min(1, u * 1.6) * Math.PI * 0.62)) * (u > 0.82 ? 1 - (u - 0.82) * 3 : 1) : 1 - u * taper))]); }
+    const ring = S.pattern === 'tabby' ? Math.max(5, 5.5 * s.scale) : 0, tipFrom = total * (s.tailTipK ?? (S.pattern === 'tabby' ? 0.86 : 0.8));
+    rb.tube(smoothChain(pts, 3), TR.R, { flip: f, s0: -3, pat: (sd, v) => (TR.tip && sd > tipFrom ? TR.tip : ring && (sd > tipFrom || (sd % ring) > ring * 0.62) ? TR.dark : null) }); rb.end(TR.ink);
+  }
 }
 
 // ---------- birds ----------
@@ -237,21 +283,21 @@ export const ROSTER = {
   'Pipe Spider': { cls: Dropper, key: 'pspider', art: () => C.spider(Object.assign(ramp(0x0e0c12, 0x26222c, 0x443e4c, 0x6a6474), { mark: [230, 60, 50] }), 1), hw: 0.4, h: 0.5, speed: 2.2, chase: 3.4, sight: 7, hop: { range: 5, vx: 8, vy: 10 }, eye: RED, mass: 1 },
   'Soot Bat': { cls: Flyer, key: 'sbat', art: () => C.bat(ramp(0x0a0a0e, 0x1c1a22, 0x34303c, 0x565060)), hw: 0.4, h: 0.5, py: 20, hang: true, speed: 5.6, dash: 13.5, cool: 0.8, eye: RED, mass: 0.7 },
   'Rust Shrew': { cls: Walker, key: 'shrew', art: () => C.shrew(ramp(0x2a140c, 0x6a3418, 0xa85a2a, 0xd89a5a)), hw: 0.45, h: 0.45, speed: 2.4, chase: 4.4, sight: 8, attack: { range: 5.5, wind: 0.34, speed: 12, time: 0.42, rest: 0.5, cool: 0.7 }, eye: RED, mass: 1.2 },
-  'Pump Viper': { cls: Snake, key: 'viper', R: ramp(0x241008, 0x5c2a12, 0x9a4e1e, 0xd88a3a), len: 18, spacing: 0.25, r: 0.18, taper: true, seg: { belly: [[220, 190, 130], [240, 220, 170]], band: [40, 16, 8] }, speed: 1.7, reach: 3.4, wind: 0.5, spit: true, hw: 0.3, h: 0.45, mass: 1.6, eye: 0x9be06a },
+  'Pump Viper': { cls: Snake, key: 'viper', R: ramp(0x241008, 0x5c2a12, 0x9a4e1e, 0xd88a3a), len: 18, spacing: 0.25, r: 0.18, taper: true, pattern: 'diamond', seg: { belly: [[220, 190, 130], [240, 220, 170]], band: [40, 16, 8] }, speed: 1.7, reach: 3.4, wind: 0.5, spit: true, hw: 0.3, h: 0.45, mass: 1.6, eye: 0x9be06a },
   'Rail Centipede': { cls: Centipede, key: 'rcenti', centi: true, R: ramp(0x0e1620, 0x24384a, 0x426278, 0x7aa0b0), len: 14, spacing: 0.3, r: 0.18, seg: { legs: true, plate: true, legCol: [200, 180, 120] }, speed: 3.6, hw: 0.3, h: 0.42, mass: 1.4 },
   'Wire Spider': { cls: Dropper, key: 'wspider', art: () => C.spider(ramp(0x2a2620, 0x5e5648, 0x928874, 0xc8c0a8), 1.05), hw: 0.42, h: 0.52, speed: 2.4, chase: 3.8, sight: 8, hop: { range: 6, vx: 9.5, vy: 11.5 }, mass: 1 },
   'Blind Catfish': { cls: Swimmer, key: 'catfish', art: () => C.fish(Object.assign(ramp(0x2a2a30, 0x5a5a62, 0x8e8e94, 0xc8c8c8), { whisk: true }), 42, 1.25), hw: 0.7, h: 0.5, speed: 1.4, chase: 4.6, mass: 2 },
   'Stray Kitten': cat('kitten', 0.72, ramp(0x2a2a30, 0x55555e, 0x84848c, 0xb4b4b8), { stripes: 7, belly: [[170, 170, 172], [214, 214, 214]], headK: 1.2, run: 6.4, pounceRange: 7, wind: 0.55, mass: 1.5 }),
   'Tunnel Mink': mustelid('mink', 1.0, ramp(0x140c0a, 0x30201a, 0x52382c, 0x7c5a46), { belly: [[110, 84, 66], [150, 120, 96]] }),
-  'House Centipede': { cls: Centipede, key: 'hcenti', centi: true, R: ramp(0x3a3018, 0x7a6a3a, 0xb8a868, 0xe0d8a0), len: 10, spacing: 0.28, r: 0.15, seg: { legs: true, plate: true, legCol: [230, 220, 170] }, speed: 3, burst: 7.5, hw: 0.3, h: 0.4, mass: 1 },
+  'House Centipede': { cls: Centipede, key: 'hcenti', centi: true, R: ramp(0x3a3018, 0x7a6a3a, 0xb8a868, 0xe0d8a0), len: 10, spacing: 0.28, r: 0.15, seg: { legs: true, plate: true, legCol: [230, 220, 170], legK: 2.3, stripe: [70, 56, 30] }, speed: 3, burst: 7.5, hw: 0.3, h: 0.4, mass: 1 },
   'Wolf Spider': { cls: Walker, key: 'wolf', art: () => C.spider(ramp(0x1c140e, 0x45321f, 0x755a3a, 0xa88c60), 1.3), hw: 0.52, h: 0.6, speed: 2.6, chase: 5.6, sight: 9, hop: { range: 4.5, vx: 9, vy: 9.5 }, eye: EYE, mass: 1.5 },
-  'Cellar Snake': { cls: Snake, key: 'csnake', R: ramp(0x0e0e10, 0x26262a, 0x44444a, 0x707078), len: 20, spacing: 0.25, r: 0.19, taper: true, seg: { belly: [[214, 180, 60], [240, 214, 110]], band: [214, 180, 60] }, speed: 2.1, reach: 3.8, wind: 0.46, hw: 0.3, h: 0.45, mass: 1.8 },
+  'Cellar Snake': { cls: Snake, key: 'csnake', R: ramp(0x0e0e10, 0x26262a, 0x44444a, 0x707078), len: 20, spacing: 0.25, r: 0.19, taper: true, pattern: 'rings', seg: { belly: [[214, 180, 60], [240, 214, 110]], band: [214, 180, 60] }, speed: 2.1, reach: 3.8, wind: 0.46, hw: 0.3, h: 0.45, mass: 1.8 },
   'Wall Weasel': mustelid('weasel', 0.92, ramp(0x3a2412, 0x7a4e26, 0xb07a3e, 0xd8a868), { belly: [[232, 222, 196], [248, 244, 232]], run: 10, wind: 0.3 }),
   'Alley Cat': cat('alley', 1.0, ramp(0x4a2410, 0x8e4a1c, 0xc8782c, 0xeaa854), { stripes: 6, belly: [[236, 210, 170], [248, 236, 214]] }),
   'Garden Wasp': { cls: Flyer, key: 'wasp', art: () => C.wasp(ramp(0x221c14, 0x6a5020, 0xc89a30, 0xf0d060)), hw: 0.32, h: 0.4, py: 14, speed: 7.5, dash: 15, wind: 0.24, dashTime: 0.3, cool: 0.7, standoff: 3, height: 2, fps: 26, mass: 0.5 },
   'Rook': { cls: Bird, key: 'rook', kind: 'crow', scale: 1.0, R: ramp(0x08080c, 0x1a1a22, 0x30303c, 0x50505e), beak: [150, 150, 150], speed: 6.5, dive: 14, height: 4.6, wind: 0.42, mass: 1.4 },
   'Magpie': { cls: Bird, key: 'magpie', kind: 'magpie', scale: 0.9, R: ramp(0x0a0a10, 0x1c1c28, 0x34344a, 0x5a5a78), belly: [[220, 220, 224], [246, 246, 246]], tip: [60, 110, 190], tailTip: [40, 90, 120], beak: [40, 40, 44], speed: 7.5, dive: 15, height: 3.6, wind: 0.34, cool: 1.1, radius: 4.5, orbit: 1.6, mass: 1.2 },
-  'Garden Adder': { cls: Snake, key: 'adder', R: ramp(0x1a1a1c, 0x48484a, 0x7a7a72, 0xb0ae9c), len: 17, spacing: 0.24, r: 0.17, taper: true, seg: { belly: [[150, 150, 140], [190, 190, 176]], band: [16, 16, 18] }, speed: 2.2, reach: 3.6, wind: 0.4, hw: 0.3, h: 0.42, mass: 1.6, eye: RED },
+  'Garden Adder': { cls: Snake, key: 'adder', R: ramp(0x1a1a1c, 0x48484a, 0x7a7a72, 0xb0ae9c), len: 17, spacing: 0.24, r: 0.17, taper: true, pattern: 'zigzag', seg: { belly: [[150, 150, 140], [190, 190, 176]], band: [16, 16, 18] }, speed: 2.2, reach: 3.6, wind: 0.4, hw: 0.3, h: 0.42, mass: 1.6, eye: RED },
   'Kestrel': { cls: Bird, key: 'kestrel', kind: 'raptor', scale: 1.05, R: ramp(0x3a1c10, 0x7a4220, 0xb06c38, 0xdca468), belly: [[232, 214, 180], [246, 236, 214]], tip: [40, 30, 30], tailTip: [30, 26, 26], beak: [230, 190, 60], speed: 7, dive: 23, height: 7, wind: 0.6, stoop: true, cool: 1.4, radius: 2.5, noPerch: true, mass: 1.6, eye: 0xffd040 },
   'Roof Cat': cat('roof', 1.16, ramp(0x08080a, 0x18181c, 0x2c2c32, 0x48484e), { belly: [[220, 220, 220], [246, 246, 246]], run: 8, pounceRange: 10.5, wind: 0.42, eye: 0x9cff7a, eyeRGB: [156, 255, 122] }),
 };

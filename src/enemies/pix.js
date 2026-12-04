@@ -11,6 +11,13 @@ export const darker = R => [mul(R[0], 0.72), ...R.slice(0, -1)];          // a r
 export const lighter = R => [...R.slice(1), mix(R[R.length - 1], [255, 255, 255], 0.35)];
 export const rampOf = (lo, hi, n = 4) => Array.from({ length: n }, (_, i) => mix(lo, hi, i / (n - 1)));
 const INK = [10, 8, 14];
+export const inkOf = R => mix(R[0], INK, 0.62);                            // the tinted outline colour for a coat
+export const rampFrom = (c, hi) => [mul(c, 0.45), mul(c, 0.7), c, hi || mix(c, [255, 255, 255], 0.3)];
+// a head's outline is left open where the neck joins it, so head and body read as one animal
+export function openNeck(P, px, py, r) {
+  const src = P.d.slice(), al = (x, y) => (x < 0 || y < 0 || x >= P.w || y >= P.h) ? 0 : src[(y * P.w + x) * 4 + 3];
+  for (let y = Math.floor(py - r); y <= py + r; y++) for (let x = Math.floor(px - r); x <= px + r; x++) { if (Math.hypot(x + 0.5 - px, y + 0.5 - py) > r || !al(x, y)) continue; if (!al(x - 1, y) || !al(x + 1, y) || !al(x, y - 1) || !al(x, y + 1)) P.clear(x, y); }
+}
 
 export class Pix {
   constructor(w, h) { this.w = w; this.h = h; this.d = new Uint8ClampedArray(w * h * 4); }
@@ -72,7 +79,7 @@ const LIGHT = (() => { const v = [-0.5, -0.64, 0.58], n = Math.hypot(v[0], v[1],
 export class Form {
   constructor(w, h) { this.w = w; this.h = h; this.H = new Float32Array(w * h); this.M = new Uint8Array(w * h); this.mats = [null]; this.stack = []; this.tx = 0; this.ty = 0; this.cs = 1; this.sn = 0; this.rot = 0; }
   // a material: a dark -> light ramp. opts: lo/hi (light range mapped across the ramp), bias, flat (fixed tone index), ol (outline colour)
-  mat(R, o = {}) { this.mats.push({ R, n: R.length, lo: o.lo ?? 0.06, hi: o.hi ?? 0.95, bias: o.bias || 0, flat: o.flat, ol: o.ol || mix(R[0], INK, 0.62) }); return this.mats.length - 1; }
+  mat(R, o = {}) { this.mats.push({ R, n: R.length, lo: o.lo ?? -0.04, hi: o.hi ?? 0.95, bias: o.bias || 0, flat: o.flat, ol: o.ol || mix(R[0], INK, 0.62) }); return this.mats.length - 1; }
   // local frames: everything drawn between push and pop is placed at (x, y) and turned by rot (clockwise on screen)
   push(x, y, rot = 0) { this.stack.push([this.tx, this.ty, this.cs, this.sn, this.rot]); const [X, Y] = this.pt(x, y); const r = this.rot + rot; this.tx = X; this.ty = Y; this.rot = r; this.cs = Math.cos(r); this.sn = Math.sin(r); return this; }
   pop() { [this.tx, this.ty, this.cs, this.sn, this.rot] = this.stack.pop(); return this; }

@@ -1,6 +1,9 @@
 // Creature art, painted once into canvases. Small animals are short frame strips; big ones are sets of parts for a rig.
 import { Pix, ramp, strip } from './pix.js';
 import { hash2 } from '../util.js';
+export * from './art_stalker.js';
+export * from './art_chain.js';
+export { inkOf } from './pix.js';
 const EYE = [255, 226, 120], BLK = [12, 10, 14], WHT = [236, 232, 220];
 const TAU = Math.PI * 2;
 
@@ -55,18 +58,6 @@ export function mammalHead(sz, R, kind, eye = EYE) { const w = Math.ceil(sz * 2.
       Q.line(cx + sz * 0.9, cy + sz * 0.36, cx + sz * 1.7, cy + sz * 0.5, WHT); if (snarl) { Q.tri(cx + sz * 0.5, cy + sz * 0.5, cx + sz * 1.2, cy + sz * 0.5, cx + sz * 0.8, cy + sz * 0.95, [120, 30, 40]); Q.tri(cx + sz * 0.95, cy + sz * 0.5, cx + sz * 1.08, cy + sz * 0.5, cx + sz * 1.0, cy + sz * 0.78, WHT); } }
     return Q.outline(); };
   return { canvas: strip([mk(false), mk(true)]), fw: w, fh: h, px: cx - sz * 0.4, py: cy + sz * 0.2, eye: [cx + sz * 0.42, cy - sz * 0.14] }; }
-// snake / serpent head facing right, frames: closed, open
-export function snakeHead(sz, R, eye = EYE) { const w = Math.ceil(sz * 3.4 + 6), h = Math.ceil(sz * 2.6 + 6), cx = w * 0.36, cy = h / 2; const mk = open => { const Q = new Pix(w, h);
-    if (open) { Q.limb(cx, cy - sz * 0.25, cx + sz * 1.7, cy - sz * 0.85, sz * 1.5, sz * 0.5, R); Q.limb(cx, cy + sz * 0.35, cx + sz * 1.5, cy + sz * 0.95, sz * 1.1, sz * 0.4, [R[0], R[1], R[3] || R[2]]); Q.tri(cx + sz * 0.5, cy - sz * 0.2, cx + sz * 1.6, cy - sz * 0.5, cx + sz * 1.3, cy + sz * 0.7, [140, 40, 50]); Q.line(cx + sz * 1.35, cy - sz * 0.5, cx + sz * 1.3, cy + sz * 0.2, WHT); Q.line(cx + sz * 1.0, cy - sz * 0.4, cx + sz * 0.95, cy + sz * 0.15, WHT); }
-    else { Q.limb(cx, cy, cx + sz * 1.7, cy + sz * 0.1, sz * 1.7, sz * 0.7, R); Q.line(cx + sz * 0.6, cy + sz * 0.42, cx + sz * 2.0, cy + sz * 0.3, R[0]); Q.line(cx + sz * 2.1, cy + sz * 0.2, cx + sz * 2.8, cy + sz * 0.05, [200, 60, 70]); Q.line(cx + sz * 2.8, cy + sz * 0.05, cx + sz * 3.1, cy - sz * 0.25, [200, 60, 70]); }
-    Q.ell(cx + sz * 0.75, cy - sz * 0.35 - (open ? sz * 0.3 : 0), Math.max(1.2, sz * 0.24), Math.max(1.2, sz * 0.2), [eye, eye]); Q.line(cx + sz * 0.75, cy - sz * 0.55 - (open ? sz * 0.3 : 0), cx + sz * 0.75, cy - sz * 0.15 - (open ? sz * 0.3 : 0), BLK); return Q.outline(); };
-  return { canvas: strip([mk(false), mk(true)]), fw: w, fh: h, px: cx, py: cy, eye: [cx + sz * 0.75, cy - sz * 0.35] }; }
-// one body segment for snakes (plain, belly) or centipedes (plate + legs, two frames)
-export function bodySeg(r, R, o = {}) { const w = Math.ceil(r * 2 + (o.legs ? r * 2.2 : 0) + 6), h = Math.ceil(r * 2 + (o.legs ? r * 2.6 : 0) + 4); const mk = f => { const Q = new Pix(w, h), cx = w / 2, cy = o.legs ? r + 2 : h / 2;
-    if (o.legs) { const L = o.legCol || R[0], a = f ? 1 : -1; Q.line(cx, cy, cx - r * 0.9 - a, cy + r * 1.2, L); Q.line(cx - r * 0.9 - a, cy + r * 1.2, cx - r * 0.5 - a * 2, cy + r * 2.4, L); Q.line(cx, cy, cx + r * 0.9 + a, cy + r * 1.2, L); Q.line(cx + r * 0.9 + a, cy + r * 1.2, cx + r * 1.2 + a * 2, cy + r * 2.4, L); }
-    Q.ell(cx, cy, r + 0.6, r, R, o.belly ? { belly: o.belly } : {}); if (o.band && f === 0) { Q.line(cx - 1, cy - r, cx - 1, cy, o.band); Q.line(cx, cy - r, cx, cy - 1, o.band); } if (o.plate) { Q.line(cx - r, cy - 1, cx + r, cy - 1, R[R.length - 1]); Q.line(cx + r, cy - r + 1, cx + r, cy + r - 1, R[0]); } return Q.outline(); };
-  return { canvas: strip([mk(0), mk(1)]), fw: w, fh: h, px: w / 2, py: o.legs ? r + 2 : h / 2 }; }
-export function centiHead(r, R) { const w = Math.ceil(r * 4 + 8), h = Math.ceil(r * 3 + 8), Q = new Pix(w, h), cx = w * 0.4, cy = h / 2; Q.ell(cx, cy, r * 1.25, r * 1.05, R, {}); Q.line(cx + r, cy - r * 0.6, cx + r * 2.6, cy - r * 1.4, R[1]); Q.line(cx + r, cy - r * 0.2, cx + r * 2.8, cy - r * 0.4, R[1]); Q.tri(cx + r * 0.9, cy + r * 0.2, cx + r * 2.0, cy + r * 0.5, cx + r * 1.1, cy + r * 0.9, R[R.length - 1]); Q.tri(cx + r * 0.6, cy + r * 0.6, cx + r * 1.7, cy + r * 1.3, cx + r * 0.7, cy + r * 1.2, R[R.length - 1]); Q.set(cx + r * 0.5, cy - r * 0.3, [255, 90, 60]); return { canvas: Q.outline().canvas(), fw: w, fh: h, px: cx, py: cy }; }
 // bird parts. kind tunes the silhouette: 'crow' | 'magpie' | 'raptor' | 'owl' | 'heron'
 export function birdBody(L, R, kind, belly) { const w = Math.ceil(L * 1.3 + 8), h = Math.ceil(L * 0.8 + 8), Q = new Pix(w, h), cx = w / 2, cy = h / 2; Q.ell(cx, cy, L * 0.5, L * (kind === 'owl' ? 0.36 : 0.27), R, { fur: 21, belly, rot: kind === 'heron' ? -0.25 : -0.12 }); return { canvas: Q.outline().canvas(), px: cx, py: cy }; }
 export function birdHead(sz, R, kind, beakC = [60, 56, 60], eye = EYE) { const w = Math.ceil(sz * 4.6 + 6), h = Math.ceil(sz * 2.6 + 6), cx = w * 0.3, cy = h / 2; const mk = open => { const Q = new Pix(w, h); const bl = kind === 'heron' ? sz * 3.1 : kind === 'owl' ? sz * 0.55 : kind === 'raptor' ? sz * 0.9 : sz * 1.3;
