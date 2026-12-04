@@ -19,7 +19,7 @@ for name, d in man['anims'].items():
     im = Image.open(src[0]).convert('RGBA'); cw = im.width // n; sheet = Image.new('RGBA', (fw * n, fh), (0, 0, 0, 0))
     for i in range(n): sheet.paste(im.crop((i * cw, 0, (i + 1) * cw, im.height)).resize((fw, fh), Image.LANCZOS), (i * fw, 0))
     new = f'Rat_{name}_{fw}x{fh}_{n}f.png'; pale(sheet).save(os.path.join(out, new), optimize=True)
-    if new != d['sheet'] and os.path.exists(old): os.remove(old)
+    if new != d['sheet'] and os.path.isfile(old): os.remove(old)
     d['sheet'] = new
 man['frame'] = [fw, fh]; man['pivot'] = [round(man.get('basePivot', man['pivot'])[0] * S), round(man.get('basePivot', man['pivot'])[1] * S)]
 if 'basePivot' not in man: man['basePivot'] = [round(man['pivot'][0] / S), round(man['pivot'][1] / S)]

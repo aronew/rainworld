@@ -8,7 +8,7 @@ import { ORDER } from './roomview.js';
 import { lightSprite, THREE } from './render/renderer.js';
 import { FX, PALETTES } from './assets.js';
 
-const HW = RAT.hw, HH = RAT.h, K = RAT.k, EPS = 0.001, LOW = 0.9;   // LOW: body height on all fours, which fits a one-tile tunnel
+const HW = RAT.hw, HH = RAT.h, K = RAT.k, EPS = 0.001, LOW = 0.9, PX = RAT.k / TILE, HANG_X = 12 * PX, HANG_Y = 40 * PX, CLIMB_X = 28 * PX, NOSE = 24 * PX;   // LOW: body height on all fours, which fits a one-tile tunnel
 // melee boxes relative to the feet, facing right: [x0, y0, x1, y1], damage multiplier, knockback
 const ATK = {
   Attack1: { box: [0.14, 0.0, 3.5, 1.96], mul: 1, kb: 5, lunge: 2.5 }, Attack2: { box: [0.0, 0.14, 3.78, 2.38], mul: 1, kb: 5, lunge: 3 }, Attack3: { box: [-0.28, -0.14, 4.34, 2.94], mul: 1.6, kb: 9, lunge: 5, stop: 0.09 },
@@ -24,7 +24,7 @@ export class Player {
     this.rope = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineBasicMaterial({ color: 0xd8cfae })); this.rope.renderOrder = ORDER.PLAYER - 1; this.rope.frustumCulled = false; this.rope.visible = false; game.renderer.world.add(this.rope);
     this.reset(0, 0, 1);
   }
-  reset(x, y, face) { Object.assign(this, { hh: HH, crawl: false, tDrop: 0, onThin: false, tPipe: 0, hidden: false, pop: null, tMantle: 0, tWet: 0, x, y, vx: 0, vy: 0, face, mode: 'normal', grounded: false, tCoyote: 0, tBuffer: 0, tHold: 0, usedDJ: false, airDashed: false, tDashCd: 0, tDash: 0, sprint: false, tWallLock: 0, wall: 0, tWallGrace: 0,
+  reset(x, y, face) { Object.assign(this, { ledge: null, tNoLedge: 0, rest: null, tIdle: 0, wox: 0, pose: null, tJumpA: 0, hh: HH, crawl: false, tDrop: 0, onThin: false, tPipe: 0, hidden: false, pop: null, tMantle: 0, tWet: 0, x, y, vx: 0, vy: 0, face, mode: 'normal', grounded: false, tCoyote: 0, tBuffer: 0, tHold: 0, usedDJ: false, airDashed: false, tDashCd: 0, tDash: 0, sprint: false, tWallLock: 0, wall: 0, tWallGrace: 0,
     atk: null, combo: 0, tCombo: 0, tAtkHeld: 0, tInv: 0, tNoClimb: 0, climb: null, swimT: 0, wasInWater: false, landT: 0, fallPeak: 0, anim: '', tAir: 0, grap: null, crouch: false, tHurt: 0, dead: false, lock: 0, shoot: null, cast: null, focus: 0, safe: { x, y }, tSafe: 0, stride: 0 }); }
   has(a) { return this.game.save.abilities.has(a); }
   get palette() { return PALETTES[Math.min(PALETTES.length - 1, this.game.save.needle || 0)]; }
@@ -58,7 +58,7 @@ export class Player {
   update(dt) {
     const g = this.game, I = g.input, room = g.room; if (this.dead) { this.spr.update(dt); this._place(); return; }
     this.tInv -= dt; this.tGrace = (this.tGrace || 0) - dt; this.tDashCd -= dt; this.tBuffer -= dt; this.tCoyote -= dt; this.tWallLock -= dt; this.tNoClimb -= dt; this.tCombo -= dt; this.tWallGrace -= dt; this.landT -= dt;
-    const locked = this.lock > 0; if (locked) this.lock -= dt;
+    const locked = this.lock > 0 || !!this.rest; if (this.lock > 0) this.lock -= dt; this.tNoLedge -= dt; this.dtLast = dt;
     let ax = locked ? 0 : I.axisX, ay = locked ? 0 : I.axisY; if (!locked && I.pressed('jump')) this.tBuffer = M.buffer;
     // arriving up through the floor: the rat is carried over onto the lip on the side being held (see Game.enterRoom)
     if (this.pop) { const q = this.pop; q.t += dt; if (ax && q.lips[ax] && q.need(q.lips[ax]) <= q.apex + 0.01) q.side = ax; const lip = q.lips[q.side];
@@ -77,9 +77,10 @@ export class Player {
     else if (this.mode === 'grapple') this._grapple(dt);
     else if (this.mode === 'climb') this._climb(dt, ax, ay);
     else if (this.mode === 'swim') this._swim(dt, ax, ay, surf, sub);
+    else if (this.mode === 'ledge') this._ledge(dt, ax, ay);
     else this._normal(dt, ax, ay, inWater, sub, locked);
 
-    if (!locked && this.mode !== 'hurt') this._actions(dt, ax, ay);
+    if (!locked && this.mode !== 'hurt' && this.mode !== 'ledge') this._actions(dt, ax, ay);
     this._attackStep(dt);
     // spikes
     if (this.tInv <= 0 || true) { const r = room; let sp = false; for (let cy = Math.floor(this.y + 0.12); cy <= Math.floor(this.y + this.hh - 0.2); cy++) for (let cx = Math.floor(this.x - HW + 0.12); cx <= Math.floor(this.x + HW - 0.12); cx++) if (cx >= 0 && cy >= 0 && cx < r.w && cy < r.h && r.grid[cy * r.w + cx] === SPIKE) sp = true; if (sp) g.hazardHit(); }
@@ -99,7 +100,7 @@ export class Player {
     // jump
     const canJump = !hurt && !busy;
     if (canJump && this.tBuffer > 0 && this.grounded && this.onThin && ay < 0) { this.tBuffer = 0; this.tDrop = 0.24; this.grounded = false; this.tCoyote = 0; this.crawl = false; }
-    if (canJump && this.tBuffer > 0 && (this.grounded || this.tCoyote > 0)) { this.vy = M.jumpSpeed; this.tHold = 1; this.tBuffer = 0; this.tCoyote = 0; this.grounded = false; this.crouch = false; if (this.crawl && !this.blocked(this.x, this.y, HH)) { this.crawl = false; this.hh = HH; } g.fx.spawn(FX.dustJump, this.x, this.y + 0.28, { flip: this.face < 0 }); g.audio.play('jump'); this.djAnim = false; }
+    if (canJump && this.tBuffer > 0 && (this.grounded || this.tCoyote > 0)) { this.vy = M.jumpSpeed; this.tHold = 1; this.tBuffer = 0; this.tCoyote = 0; this.grounded = false; this.crouch = false; if (this.crawl && !this.blocked(this.x, this.y, HH)) { this.crawl = false; this.hh = HH; } g.fx.spawn(FX.dustJump, this.x, this.y + 0.28, { flip: this.face < 0 }); g.audio.play('jump'); this.djAnim = false; this.tJumpA = 0.09; }
     else if (canJump && this.tBuffer > 0 && !this.grounded && this.has('walljump') && (this.wallSlide || this.tWallGrace > 0)) { const d = this.wallDir; this.vx = -d * M.wallKickX; this.vy = M.wallKickY; this.face = -d; this.tWallLock = M.wallLock; this.tHold = 1; this.tBuffer = 0; this.tWallGrace = 0; this.usedDJ = false; this.airDashed = false; g.fx.spawn(FX.dustJump, this.x + d * 0.3, this.y + 0.4, { rot: d > 0 ? Math.PI / 2 : -Math.PI / 2 }); g.audio.play('jump', { rate: 1.15 }); this.djAnim = false; }
     else if (canJump && this.tBuffer > 0 && !this.grounded && this.has('doublejump') && !this.usedDJ) { this.vy = M.doubleJumpSpeed; this.tHold = 1; this.usedDJ = true; this.tBuffer = 0; this.djAnim = true; this.spr.set('DoubleJump', this.man.anims.DoubleJump, this.A.rat.DoubleJump, true); g.fx.spawn(FX.ring(this.palette), this.x, this.y + 0.1, { ms: 45, scale: 1.4 }); g.audio.play('djump'); }
     // one arc under gravity all the way: holding jump lightens the rise, letting go cuts it short, and the top of the arc hangs a moment
@@ -110,7 +111,8 @@ export class Player {
     if (this.vy < -M.maxFall) this.vy = -M.maxFall; if (inWater && !this.grounded) { this.vy = Math.max(this.vy, -9); }
     const wasG = this.grounded, vy0 = this.vy; this.moveX(this.vx * dt); let landed = this.moveY(this.vy * dt);
     if (!landed && !this.grounded && this.wall && ax === this.wall && this.vy < 7 && !hurt && !this.atk && this._mantle(this.wall, this.tWet > 0 ? 1.05 : 0.62)) landed = true;
-    if (landed) { if (!wasG) { this.landT = 0.11; if (vy0 < -9) { g.fx.spawn(FX.dustLand, this.x, this.y + 0.25); g.audio.play('land', { vol: clamp(-vy0 / 30, 0.25, 1) }); if (vy0 < -26) g.renderer.shake = Math.max(g.renderer.shake, 0.18); } } this.grounded = true; this.vy = 0; this.usedDJ = false; this.airDashed = false; this.tCoyote = M.coyote; this.djAnim = false; }
+    if (!landed && !this.grounded && this.wall && ax === this.wall && this.vy < 4 && !hurt && !busy && !this.atk && !inWater && this.tNoLedge <= 0 && this._ledgeGrab(this.wall)) return;
+    if (landed) { if (!wasG) { this.landT = 0.16; if (vy0 < -9) { g.fx.spawn(FX.dustLand, this.x, this.y + 0.25); g.audio.play('land', { vol: clamp(-vy0 / 30, 0.25, 1) }); if (vy0 < -26) g.renderer.shake = Math.max(g.renderer.shake, 0.18); } } this.grounded = true; this.vy = 0; this.usedDJ = false; this.airDashed = false; this.tCoyote = M.coyote; this.djAnim = false; }
     else { if (wasG && this.vy <= 0) this.tCoyote = M.coyote; this.grounded = false; }
     if (this.grounded) { this.crouch = ay < 0 && ax === 0 && !busy; this.tAir = 0; } else { this.tAir += dt; this.crouch = false; }
     // a wire overhead: hold up to haul onto it
@@ -118,6 +120,20 @@ export class Player {
     // grab a climbable: press up (or hold up while falling past one)
     if (!hurt && !busy && this.tNoClimb <= 0 && ay > 0) { const c = room.climbAt(this.x, this.y + 0.45); if (c && this.y <= c.y1 + 0.25 && !(c.pole && this.grounded && this.y >= c.y1 + 0.2)) { this.mode = 'climb'; this.climb = c; this.vx = 0; this.vy = 0; this.x = this._climbX(c); this.usedDJ = false; this.airDashed = false; this.atk = null; this.sprint = false; g.audio.play('grab'); } }
   }
+  // A lip too high to clamber onto but within reach of the forepaws: catch it and hang. The hang pose is drawn with its paws 12 px ahead of and
+  // 40 px above the pivot, and the climb ends 28 px ahead and 40 px up, so the rat is held still for both and moved once at the end.
+  _ledgeGrab(dir) { const r = this.game.room, cx = Math.floor(this.x + dir * (HW + 0.12)), wx = dir > 0 ? cx : cx + 1;
+    for (let top = Math.ceil(this.y + HANG_Y - 0.4); top <= this.y + HANG_Y + 0.4; top++) { if (!r.solid(cx, top - 1) || r.solid(cx, top) || r.cell(cx, top) === SPIKE || r.cell(cx, top - 1) === SPIKE) continue;
+      const hx = wx - dir * HANG_X, hy = top - HANG_Y, nx = wx + dir * (CLIMB_X - HANG_X), ny = top + EPS; if (this.blocked(nx, ny, LOW) || this.blocked(hx, hy, HH) || this.blocked(hx, hy - 0.6, HH) || r.oneWay(Math.floor(hx), Math.floor(hy + 0.6))) continue;
+      this.mx = this.x - hx; this.my = this.y - hy; this.tMantle = 0.08; this.x = hx; this.y = hy; this.vx = 0; this.vy = 0; this.tHold = 0; this.hopMin = 0; this.mode = 'ledge'; this.ledge = { dir, top, nx, ny, t: 0, up: false }; this.face = dir; this.grounded = false; this.wallSlide = false; this.usedDJ = false; this.airDashed = false; this.sprint = false; this.crouch = false; this.wox = 0;
+      this.spr.set('LedgeHang', this.man.anims.LedgeHang, this.A.rat.LedgeHang, true); this.game.audio.play('grab'); return true; }
+    return false; }
+  _ledge(dt, ax, ay) { const g = this.game, L = this.ledge, S = this.spr; this.vx = 0; this.vy = 0; this.grounded = false; L.t += dt;
+    if (L.up) { if (S.name !== 'LedgeClimb' || S.done) { this.x = L.nx; this.y = L.ny; this.mode = 'normal'; this.ledge = null; this.grounded = true; this.tCoyote = M.coyote; this.landT = 0; this.tIdle = 0; if (this.blocked(this.x, this.y, HH)) { this.crawl = true; this.hh = LOW; } S.set('JumpLand', this.man.anims.JumpLand, this.A.rat.JumpLand, true); S.setFrame(2); } return; }
+    const off = () => { this.mode = 'normal'; this.ledge = null; this.tNoLedge = 0.35; this.tBuffer = 0; };
+    if (this.tBuffer > 0 && ax === -L.dir) { off(); this.vx = -L.dir * 6.5; this.vy = 10; this.face = -L.dir; this.tJumpA = 0.09; g.audio.play('jump', { rate: 1.1 }); return; }   // a short push off the wall
+    if (L.t > 0.12 && (ay < 0 || ax === -L.dir)) { off(); this.vy = -1; return; }
+    if (this.tBuffer > 0 || ay > 0 || (ax === L.dir && L.t > 0.1)) { if (this.blocked(L.nx, L.ny, LOW)) return; this.tBuffer = 0; L.up = true; S.set('LedgeClimb', this.man.anims.LedgeClimb, this.A.rat.LedgeClimb, true); g.audio.play('land', { vol: 0.25 }); } }
   _climbX(c) { if (c.type === 'hang') return c.x + 0.5; const right = this.game.room.baseSolid(c.x + 1, c.y0) || c.side > 0; return right ? c.x + 1 - HW - 0.02 : c.x + HW + 0.02; }
   _climb(dt, ax, ay) { const g = this.game, c = this.climb, I = g.input; this.grounded = false; this.vx = 0; this.vy = 0;
     const top = c.y1 + 0.22, bot = c.y0 - (c.pole ? 1.05 : 0.25); let ny = this.y + ay * M.climbSpeed * dt; if (ny > top) ny = top; this.climbMove = ny - this.y; if (!this.blocked(this.x, ny)) this.y = ny; else if (!this.blocked(this.x, ny, LOW)) { this.crawl = true; this.hh = LOW; this.y = ny; } else this.climbMove = 0;
@@ -197,7 +213,11 @@ export class Player {
   die() { this.dead = true; this.mode = 'dead'; this.vx = 0; this.vy = 0; this.spr.set('Death', this.man.anims.Death, this.A.rat.Death, true); this.game.onDeath(); }
 
   // ---------- animation ----------
-  _animate(dt, ax, ay, inWater) { const S = this.spr, an = this.man.anims, R = this.A.rat; const set = (n, restart) => S.set(n, an[n], R[n], restart); S.speed = 1;
+  _animate(dt, ax, ay, inWater) { const S = this.spr, an = this.man.anims, R = this.A.rat; const set = (n, restart) => S.set(n, an[n], R[n], restart); S.speed = 1; const pose = this.pose; this.pose = null; this.tJumpA -= dt;
+    // lying down to sleep, and getting up again
+    if (this.rest) { const q = this.rest; q.t += dt; if (!q.wake) { if (S.name !== 'LieDown' && S.name !== 'Sleep') set('LieDown', true); else if (S.name === 'LieDown' && S.done) set('Sleep'); S.update(dt); }
+      else if (q.t < q.hold) { set('Sleep'); S.update(dt); } else { const k = 8 - Math.floor((q.t - q.hold) / 0.075); if (k < 0) { this.rest = null; this.tIdle = 0.56; set('ReachUp'); S.setFrame(0); } else { set('LieDown'); S.setFrame(k); } } return; }
+    if (this.mode === 'ledge') { if (this.ledge.up) { S.speed = 1.45; } else set('LedgeHang'); S.update(dt); return; }
     if (this.atk || this.shoot || this.cast) { S.update(dt); return; }
     if (this.focus > 0) { if (S.name === 'CastBig_Start' && S.done) set('CastBig_Loop'); S.update(dt); return; }
     if (this.mode === 'hurt') { S.update(dt); return; }
@@ -207,19 +227,34 @@ export class Player {
     if (this.mode === 'swim') { if (this.under && Math.abs(this.vy) > 1.5 && this.vy < 0) { if (S.name !== 'Dive') set('Dive', true); S.update(dt); if (S.done) S.setFrame(7); return; } if (Math.abs(this.vx) > 0.6) { set('Swim'); S.speed = 0.6 + Math.abs(this.vx) / M.swimSpeed * 0.6; } else set('TreadWater'); S.update(dt); return; }
     if (this.wallSlide) { set('WallSlide'); S.update(dt); return; }
     if (!this.grounded) { if (this.exitT > 0) { this.exitT -= dt; if (S.name !== 'WaterExit') set('WaterExit', true); S.update(dt); return; }
-      if (this.djAnim && S.name === 'DoubleJump' && !S.done) { S.update(dt); return; } this.djAnim = false; set('JumpFall'); const ev = this.man.events.JumpFall; let f;
-      if (this.vy > 2.5) f = 1 + Math.round((1 - clamp(this.vy / M.jumpSpeed, 0, 1)) * 11); else if (this.vy > -2.5) f = this.vy > 0 ? ev.apex_range[0] : ev.apex_range[1]; else f = ev.fall_range[0] + Math.min(ev.fall_range[1] - ev.fall_range[0], Math.round(clamp((-this.vy - 2.5) / 16, 0, 1) * 6) + (Math.floor(this.tAir * 12) % 4)); S.setFrame(f); return; }
-    if (this.landT > 0 && Math.abs(this.vx) < 2) { set('JumpFall'); S.setFrame(this.landT > 0.055 ? 26 : 27); return; }
+      if (this.djAnim && S.name === 'DoubleJump' && !S.done) { S.update(dt); return; } this.djAnim = false; const v = this.vy;   // the leap is posed by the arc itself: launch, stretch, tuck at the top, forepaws down
+      if (this.tJumpA > 0 && v > 0) { set('JumpStart'); S.setFrame(3); } else if (v > 3.5) { set('JumpRise'); S.setFrame(v > 10 ? 0 : 1); } else if (v > -4.5) set('JumpApex'); else { set('JumpDrop'); S.setFrame(v > -14 ? 0 : 1); } return; }
+    if (this.landT > 0 && Math.abs(this.vx) < 2) { set('JumpLand'); S.setFrame(this.landT > 0.11 ? 0 : this.landT > 0.05 ? 1 : 2); this.tIdle = 0; return; }
     if (this.crawl && Math.abs(this.vx) > 0.5 && !(this.wall && ax === this.wall)) { set('Dash'); S.speed = clamp(Math.abs(this.vx) / M.walk, 0.4, 1.2) * 0.7; S.update(dt); return; }
     if (this.crouch || this.crawl) { if (S.name !== 'Crouch') { set('Crouch', true); if (!this.crouch) S.setFrame(3); } S.update(dt); if (S.frame >= 3) S.setFrame(3); return; }
-    const sp = Math.abs(this.vx); if (sp < 0.4 || this.wall && ax === this.wall) { set('Idle'); S.update(dt); return; }
+    const sp = Math.abs(this.vx), push = this.wall && ax === this.wall;
+    if (sp < 0.4 || push) { const room = this.game.room;
+      // pushed against a wall, the rat rears up and puts its forepaws on it
+      if (push && room.solid(this.wallCell[0], Math.floor(this.y + 1.1)) && !this.blocked(this.x, this.y, 1.7)) { this.tIdle = 0; this.pose = 'wall'; if (pose !== 'wall') { const f = S.name === 'WallReturn' && !S.done ? 5 - S.frame : 0; set('WallRearUp', true); S.setFrame(f); } else if (S.name === 'WallRearUp' && S.done) set('WallStand'); S.update(dt); return; }
+      if (pose === 'wall') { const f = S.name === 'WallStand' ? 0 : 5 - S.frame; set('WallReturn', true); S.setFrame(f); } if (S.name === 'WallReturn' && !S.done) { S.speed = 1.5; S.update(dt); return; }
+      // holding up with nothing to climb: up on its toes, reaching
+      if (ay > 0 && !ax && !this.blocked(this.x, this.y, 2.3)) { this.tIdle = 0; this.pose = 'reach'; if (pose !== 'reach') { const f = S.name === 'ReachReturn' && !S.done ? 7 - S.frame : 0; set('ReachUp', true); S.setFrame(f); } else if (S.name === 'ReachUp' && S.done) set('ReachHold'); S.speed = 1.6; S.update(dt); return; }
+      if (pose === 'reach') { const f = S.name === 'ReachHold' ? 0 : 7 - S.frame; set('ReachReturn', true); S.setFrame(f); } if (S.name === 'ReachReturn' && !S.done) { S.speed = 1.8; S.update(dt); return; }
+      // stopped: side on and ready for a moment, then it sits up and turns to look about
+      this.tIdle += dt; if (this.tIdle < 0.55 || this.blocked(this.x, this.y, 1.55)) { set('JumpLand'); S.setFrame(2); return; } if (this.tIdle < 0.68) { set('ReachUp'); S.setFrame(0); return; }
+      set('IdleFront'); S.update(dt); return; }
+    this.tIdle = 0;
     if (this.sprint || sp > M.walk + 0.8) { set('Run'); S.speed = sp / M.run; } else { set('Walk'); S.speed = clamp(sp / M.walk, 0.4, 1.3) * 1.55; } S.update(dt);
     // footfalls
     const fi = S.frame; if (fi !== this.lastFoot && (S.name === 'Run' ? (fi === 2 || fi === 7) : (fi === 2 || fi === 8))) { this.game.audio.play(inWater ? 'wade' : 'step', { vol: S.name === 'Run' ? 0.5 : 0.32, rate: 0.9 + Math.random() * 0.25 }); if (inWater) { const pool = this.game.view.poolAt(this.x, this.y); if (pool) pool.splash(this.x, -0.5, 0.4); } } this.lastFoot = fi;
   }
-  _place() { const m = this.spr.mesh, mk = this.tMantle > 0 ? this.tMantle / 0.12 : 0, px = Math.round((this.x + (mk ? this.mx * mk : 0)) * TILE) / TILE, py = Math.round((this.y + (mk ? this.my * mk : 0)) * TILE) / TILE; const f = this.face;
+  _place() { const m = this.spr.mesh, mk = this.tMantle > 0 ? this.tMantle / 0.12 : 0;
+    // the body is longer than the collider: the drawn rat stops where its nose meets a wall while the collider closes the last of the distance
+    { let want = 0; if ((this.mode === 'normal' || this.mode === 'hurt') && !this.wallSlide && this.tMantle <= 0 && !this.dead) { const r = this.game.room, f = this.face, row = Math.floor(this.y + 0.3), c0 = Math.floor(this.x); for (let i = 1; i <= 2; i++) { const cx = c0 + f * i; if (r.solid(cx, row)) { want = -f * Math.max(0, NOSE - Math.abs((f > 0 ? cx : cx + 1) - this.x)); break; } } }
+      this.wox = this.mode === 'ledge' ? 0 : approach(this.wox, want, 14 * (this.dtLast || 0)); }
+    const px = Math.round((this.x + this.wox + (mk ? this.mx * mk : 0)) * TILE) / TILE, py = Math.round((this.y + (mk ? this.my * mk : 0)) * TILE) / TILE; const f = this.face;
     let oy = (this.man.pivot[1] - this.man.frame[1] / 2) / TILE, ox = 0; if (this.mode === 'swim' && !this.under) { /* sheet waterline sits 20 px above the pivot */ } if (this.mode === 'climb' && this.climb && this.climb.type !== 'hang') ox = 0;
-    m.position.set(px + ox, py + oy, 0); m.scale.x = Math.abs(m.scale.x) * f; m.visible = !this.hidden && !(this.tInv > 0 && !this.dead && Math.floor(this.tInv * 22) % 2 === 0 && this.mode !== 'hurt');
+    m.position.set(px + ox, py + oy, 0); m.scale.x = Math.abs(m.scale.x) * (this.spr.name === 'IdleFront' ? 1 : f); m.visible = !this.hidden && !(this.tInv > 0 && !this.dead && Math.floor(this.tInv * 22) % 2 === 0 && this.mode !== 'hurt');
     const s = this.slash.mesh; if (s.visible) { s.position.set(px + f * 32 * K / TILE, py + 32 * K / TILE, 0); s.scale.x = Math.abs(s.scale.x) * f; }
     this.light.position.set(this.x, this.y + 0.7, 0); this.light2.position.set(this.x, this.y + 0.65, 0); { const k = this.game.view && this.game.view.dark ? 2.2 : 1; this.light.material.color.setRGB(0.86 * 0.14 * k, 0.86 * 0.14 * k, 0.86 * 0.14 * k); }
     // the rat keeps a floor of its own brightness whatever the room's light does to it, and a contact shadow pins it to the ground

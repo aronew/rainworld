@@ -67,7 +67,7 @@ class Game {
   step(dt) { this.time += dt; const p = this.player, r = this.room;
     if (this.trans) { this._transStep(dt); if (this.trans && this.trans.phase === 'out') return; }
     if (this.stage.paused(dt)) { this.fx.update(dt); return; }
-    this._cycle(dt);
+    this._cycle(dt); if (this.sleepT > 0) { this.sleepT -= dt; if (this.sleepT <= 0 && !this.trans && !this.player.dead) this._sleepNow(); }
     if (this.pipeRun) { this._pipeStep(dt); this.fx.update(dt); return; }
     p.update(dt); this.stage.update(dt); this.fx.update(dt);
     // leaving through a gate
@@ -101,8 +101,9 @@ class Game {
     if (safe || this.trans || p.hidden) return; this.renderer.shake = Math.max(this.renderer.shake, 0.22); this.tStorm = (this.tStorm || 0) + dt; if (this.tStorm > 1.25) { this.tStorm = 0; this.renderer.flash = 0.25; this.renderer.flashColor.set(0xcfe0ff); p.hurt(1, p.x - p.face, { force: true }); } }
   newCycle() { const s = this.save; s.cycle++; s.cycleT = 0; s.cycleLen = this.rollCycle(); s.food = 0; s.dead.clear(); this.warned = false; this.stormOn = false; this.tStorm = 0; }
   // sleeping in a shelter: a fed rat wakes with more karma, a hungry one just wakes
-  sleep() { if (this.trans) return; const s = this.save, fed = s.food >= 2; this.audio.setMusic(null);
-    this.trans = { phase: 'out', t: -0.5, respawn: () => { if (fed) s.karma = Math.min(5, s.karma + 1); this.newCycle(); s.hp = s.maxHp; this.persist(); this.lastZone = this.room.zone; this.enterRoom(s.bench.room, null, s.bench); this.stage.hud.showBanner('CYCLE ' + s.cycle, fed ? 'You slept fed. Karma ' + s.karma + '.' : 'You slept hungry. Karma holds at ' + s.karma + '.', 4.2, true); } }; }
+  sleep() { if (this.trans || this.sleepT > 0) return; const p = this.player; this.audio.setMusic(null); p.rest = { t: 0 }; p.vx = 0; this.sleepT = 2.1; }   // the rat lies down first; the world keeps running while it does
+  _sleepNow() { const s = this.save, fed = s.food >= 2;
+    this.trans = { phase: 'out', t: -0.2, respawn: () => { if (fed) s.karma = Math.min(5, s.karma + 1); this.newCycle(); s.hp = s.maxHp; this.persist(); this.lastZone = this.room.zone; this.enterRoom(s.bench.room, null, s.bench); this.player.rest = { t: 0, wake: true, hold: 2.0 }; this.stage.hud.showBanner('CYCLE ' + s.cycle, fed ? 'You slept fed. Karma ' + s.karma + '.' : 'You slept hungry. Karma holds at ' + s.karma + '.', 4.2, true); } }; }
 
   // ---------- things the rat does to the world ----------
   meleeHit(box, atk, def, p) { return this.stage.meleeHit(box, atk, def, p); }
