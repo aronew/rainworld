@@ -25,13 +25,13 @@ function splitFront(im) { const W = im.width, H = im.height, src = mk(W, H), g =
     og.putImageData(od, 0, 0); return o; };
   return { top: piece(top, capT, true), bottom: piece(bot, capB, false) }; }
 
-async function loadKit(z) { const base = `assets/kit/${z}/`; const [terrain, atmo, far, mid, near, front] = await Promise.all(['terrain', 'atmosphere', 'far', 'mid', 'near', 'front'].map(n => img(base + n + '.png')));
+async function loadKit(z) { const base = `assets/kit/${z}/`; const [terrain, atmo, far, mid, near, front, p0, p1, p2] = await Promise.all(['terrain', 'atmosphere', 'far', 'mid', 'near', 'front', 'platform_short', 'platform_medium', 'platform_long'].map(n => img(base + n + '.png')));
   // terrain: each 256 px atlas cell becomes one 32 px tile with hard alpha
   const tiles = new Array(16).fill(null);
   for (const m in MASK_INDEX) { if (+m === 0) continue; const i = MASK_INDEX[m], c = mk(TILE, TILE), g = ctx(c); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(terrain, (i & 3) * 256, (i >> 2) * 256, 256, 256, 0, 0, TILE, TILE);
     const d = g.getImageData(0, 0, TILE, TILE), a = d.data; for (let k = 3; k < a.length; k += 4) a[k] = a[k] >= 128 ? 255 : 0; g.putImageData(d, 0, 0); tiles[+m] = c; }
   const ag = ctx(mk(1, 1)); ag.drawImage(atmo, 0, atmo.height / 2, atmo.width, 1, 0, 0, 1, 1); const ad = ag.getImageData(0, 0, 1, 1).data, atmoC = [ad[0], ad[1], ad[2]];
   const fr = splitFront(front);
-  KITS[z] = { tiles, far: crop(far), mid: crop(mid), near: haze(crop(near), atmoC, 0.3), frontTop: fr.top, frontBottom: fr.bottom, atmo: atmoC }; }
+  KITS[z] = { zone: z, plat: [p0, p1, p2], tiles, far: crop(far), mid: crop(mid), near: haze(crop(near), atmoC, 0.3), frontTop: fr.top, frontBottom: fr.bottom, atmo: atmoC }; }
 
 export async function loadKits(zones) { await Promise.all(zones.map(loadKit)); }
