@@ -9,6 +9,10 @@ import { SOLID } from '../room.js';
 const S = 4;                                  // distance field cell, px
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + 0.5) / 16);
 const pal = (arr, t) => hex(arr[Math.min(arr.length - 1, Math.floor(t * arr.length))]);
+const BAY8 = [0, 32, 8, 40, 2, 34, 10, 42, 48, 16, 56, 24, 50, 18, 58, 26, 12, 44, 4, 36, 14, 46, 6, 38, 60, 28, 52, 20, 62, 30, 54, 22, 3, 35, 11, 43, 1, 33, 9, 41, 51, 19, 59, 27, 49, 17, 57, 25, 15, 47, 7, 39, 13, 45, 5, 37, 63, 31, 55, 23, 61, 29, 53, 21];
+// a soft field quantised to the ramp with ordered dither at the steps: reads as worn pigment, not camouflage
+const sorted = new Map(), lumOf = h => (h >> 16 & 255) * 0.3 + (h >> 8 & 255) * 0.59 + (h & 255) * 0.11;
+const palD = (arr0, t, x, y) => { let arr = sorted.get(arr0); if (!arr) { arr = [...arr0].sort((p, q) => lumOf(p) - lumOf(q)); sorted.set(arr0, arr); } const n = arr.length, v = Math.max(0, Math.min(0.999, 0.5 + (t - 0.5) * 0.7)) * (n - 1), i = Math.floor(v), f = v - i; return hex(arr[Math.min(n - 1, i + ((f > (BAY8[(y & 7) * 8 + (x & 7)] + 0.5) / 64) ? 1 : 0))]); };
 
 export class RoomPainter {
   constructor(room, biome, decor) {
@@ -38,7 +42,7 @@ export class RoomPainter {
     const pn = fbm(bx / 7 + sd, course / 4.5, this.seed + 3, 3), plaster = pn > 0.63;
     if (plaster) { // a skin of plaster that has not fallen off yet: flat, speckled, with a lip of shadow where it ends
       const below = fbm(Math.floor((wx + (((course + 1) & 1) * 8)) / 16) / 7 + sd, (course + 1) / 4.5, this.seed + 3, 3) > 0.63;
-      let c = pal(B.plaster, fbm(wx / 26, wy / 18, this.seed + 9, 2)); const sp = hash2(wx, wy, this.seed); let m = 1 + (sp < 0.08 ? -0.07 : sp > 0.94 ? 0.05 : 0); if (!below && iy >= 6) m *= 0.62; if (hash2(wx >> 1, wy >> 3, 5) < 0.02) m *= 0.8;
+      let c = palD(B.plaster, fbm(wx / 26, wy / 18, this.seed + 9, 2), wx, wy); const sp = hash2(wx, wy, this.seed); let m = 1 + (sp < 0.08 ? -0.07 : sp > 0.94 ? 0.05 : 0); if (!below && iy >= 6) m *= 0.62; if (hash2(wx >> 1, wy >> 3, 5) < 0.02) m *= 0.8;
       return [c[0] * m, c[1] * m, c[2] * m];
     }
     const mortar = hex(B.mortar); if (ix === 0 || iy === 0) { const m = 0.9 + hash2(wx, wy, 2) * 0.25; return [mortar[0] * m, mortar[1] * m, mortar[2] * m]; }
@@ -50,8 +54,8 @@ export class RoomPainter {
     return [c[0] * m, c[1] * m, c[2] * m];
   }
   concrete(wx, wy, sd) {
-    const B = this.B, n = fbm(wx / 120 + sd, wy / 90, this.seed + 11, 3); if (n < 0.36) return this.brick(wx, wy, sd + 5);
-    const PX = 64, PY = 40, ix = ((wx % PX) + PX) % PX, iy = ((wy % PY) + PY) % PY; let c = pal(B.plaster, fbm(wx / 40, wy / 30, this.seed + 12, 2)); let m = 1;
+    const B = this.B, n = fbm(wx / 120 + sd, wy / 90, this.seed + 11, 3); if (n < 0.27) return this.brick(wx, wy, sd + 5);
+    const PX = 64, PY = 40, ix = ((wx % PX) + PX) % PX, iy = ((wy % PY) + PY) % PY; let c = palD(B.plaster, fbm(wx / 60, wy / 44, this.seed + 12, 2), wx, wy); let m = 1;
     if (ix === 0 || iy === 0) m *= 0.72; else if (ix === 1 || iy === 1) m *= 1.06;
     if ((ix === 10 || ix === 54) && (iy === 9 || iy === 31)) m *= 0.5; if ((ix === 11 || ix === 55) && (iy === 9 || iy === 31)) m *= 0.75; // form-tie holes
     const streak = fbm(wx / 9, wy / 140, this.seed + 13, 2); if (streak > 0.62) m *= 1 - (streak - 0.62) * 1.3;
@@ -60,10 +64,10 @@ export class RoomPainter {
     return [c[0] * m, c[1] * m, c[2] * m];
   }
   iron(wx, wy, sd) {
-    const B = this.B, n = fbm(wx / 110 + sd, wy / 100, this.seed + 21, 3); if (n > 0.56) return this.brick(wx, wy, sd + 2);
+    const B = this.B, n = fbm(wx / 110 + sd, wy / 100, this.seed + 21, 3); if (n > 0.69) return this.brick(wx, wy, sd + 2);
     const PX = 48, PY = 32, row = Math.floor(wy / PY), ox = (row & 1) * 24, ix = (((wx + ox) % PX) + PX) % PX, iy = ((wy % PY) + PY) % PY;
-    let c = mix3(hex(B.metal[2]), hex(B.metal[0]), fbm(wx / 34, wy / 28, this.seed + 22, 3)); let m = 0.82;
-    const rust = fbm(wx / 22, wy / 26, this.seed + 23, 3); if (rust > 0.55) c = mix3(c, hex(B.metal[3]), Math.min(0.7, (rust - 0.55) * 2.6));
+    let c = mix3(hex(B.plaster[1]), hex(B.cap[0]), fbm(wx / 34, wy / 28, this.seed + 22, 3)); let m = 0.98; const run = fbm(wx / 7, wy / 120, this.seed + 25, 2); if (run > 0.6) { c = mix3(c, hex(B.metal[1]), Math.min(0.6, (run - 0.6) * 2.4)); m *= 0.9; }
+    const rust = fbm(wx / 22, wy / 26, this.seed + 23, 3); if (rust > 0.6) c = mix3(c, hex(B.metal[3]), Math.min(0.75, (rust - 0.6) * 3.2));
     if (ix === 0 || iy === 0) m *= 0.55; else if (ix === 1 || iy === 1) m *= 1.18; else if (ix === PX - 1 || iy === PY - 1) m *= 0.8;
     const rx = ix < 24 ? ix : PX - ix, ry = iy < 16 ? iy : PY - iy; if (rx >= 4 && rx <= 5 && ry >= 4 && ry <= 5) m *= (rx === 4 && ry === 4) ? 1.6 : 0.6; // rivets
     const sp = hash2(wx, wy, this.seed + 24); if (sp < 0.1) m *= 0.9; else if (sp > 0.95) m *= 1.12;
@@ -71,10 +75,10 @@ export class RoomPainter {
   }
   tile(wx, wy, sd) {
     // glazed station tile: calm fields, a teal dado stripe every dozen courses, bare screed where sheets of it have let go
-    const B = this.B, n = fbm(wx / 130 + sd, wy / 90, this.seed + 31, 3), edge = n - 0.33;
-    if (edge < 0) { const c = pal(B.cap, fbm(wx / 30, wy / 30, this.seed + 32, 2)); let m = 0.74 + hash2(wx, wy, 33) * 0.08; if (edge > -0.012) m *= 0.7; const tr = fbm(wx / 7, wy / 60, this.seed + 38, 2); if (tr > 0.66) m *= 0.84; return [c[0] * m, c[1] * m, c[2] * m]; }
-    const ix = wx & 7, iy = wy & 7, tx = wx >> 3, ty = wy >> 3; let c = pal(B.plaster, fbm(tx / 9, ty / 7, this.seed + 34, 2) * 0.7 + hash2(tx, ty, this.seed + 34) * 0.3); let m = 1.0 + hash2(tx, ty, 35) * 0.04;
-    const band = ((ty % 12) + 12) % 12; if (band === 3) c = mix3(c, [58, 132, 128], 0.62); else if (band === 2 || band === 4) c = mix3(c, [58, 132, 128], 0.1);
+    const B = this.B, n = fbm(wx / 130 + sd, wy / 90, this.seed + 31, 3), edge = n - 0.22;
+    if (edge < 0) { const c = palD(B.cap, fbm(wx / 30, wy / 30, this.seed + 32, 2), wx, wy); let m = 0.74 + hash2(wx, wy, 33) * 0.08; if (edge > -0.012) m *= 0.7; const tr = fbm(wx / 7, wy / 60, this.seed + 38, 2); if (tr > 0.66) m *= 0.84; return [c[0] * m, c[1] * m, c[2] * m]; }
+    const ix = wx & 7, iy = wy & 7, tx = wx >> 3, ty = wy >> 3; let c = palD(B.plaster, fbm(tx / 14, ty / 10, this.seed + 34, 2), tx, ty); let m = 0.97 + hash2(tx, ty, 35) * 0.05;
+    const band = ((ty % 12) + 12) % 12; if (band === 3) { c = mix3(c, [44, 124, 122], 0.8); m *= 0.92; } else if (band === 2 || band === 4) c = mix3(c, [44, 124, 122], 0.12);
     const chip = hash2(tx, ty, 37); if (chip < 0.035) { m *= 0.72; } else if (chip > 0.975) m *= 1.07;
     if (ix === 0 || iy === 0) m *= 0.74; else if (ix === 1 || iy === 1) m *= 1.07; else if (ix === 7 && iy === 7) m *= 0.92;
     const grime = fbm(wx / 70, wy / 44, this.seed + 36, 3); m *= 1 - Math.max(0, grime - 0.5) * 0.8; const run = fbm(wx / 6, wy / 110, this.seed + 39, 2); if (run > 0.68) m *= 1 - (run - 0.68) * 1.1;
@@ -82,16 +86,21 @@ export class RoomPainter {
     return [c[0] * m, c[1] * m, c[2] * m];
   }
   lath(wx, wy, sd) {
-    const B = this.B, n = fbm(wx / 100 + sd, wy / 80, this.seed + 41, 3); if (n < 0.33) return this.brick(wx, wy, sd + 3);
-    if (n > 0.56) { let c = pal(B.plaster, fbm(wx / 30, wy / 24, this.seed + 42, 2)); let m = 1; const sp = hash2(wx, wy, 43); if (sp < 0.08) m *= 0.92; const cr = fbm(wx / 6, wy / 50, this.seed + 44, 2); if (cr > 0.74) m *= 0.7; return [c[0] * m, c[1] * m, c[2] * m]; }
-    const iy = ((wy % 6) + 6) % 6, row = Math.floor(wy / 6); let c = pal(B.cap, hash2(row, Math.floor((wx + row * 37) / 90), this.seed + 45)); let m = 0.8 + hash2(row, 0, 46) * 0.15;
-    if (iy >= 4) return [14, 10, 10]; if (iy === 0) m *= 1.15; if (iy === 3) m *= 0.8; const grain = vnoise(wx / 14, row * 3.3, this.seed + 47); m *= 0.9 + grain * 0.2;
-    if ((((wx + row * 37) % 90) + 90) % 90 === 0) m *= 0.5;
+    // inside the walls: lime plaster keyed onto split lath, timber studs where it has come away, brick at the party walls
+    const B = this.B, n = fbm(wx / 120 + sd, wy / 90, this.seed + 41, 3); if (n < 0.24) return this.brick(wx, wy, sd + 3); const n2 = fbm(wx / 64 + sd, wy / 46, this.seed + 40, 3), lip = 0.61 - n2;
+    if (lip > 0) { let c = palD(B.plaster, fbm(wx / 80, wy / 50, this.seed + 42, 2), wx, wy); let m = 1; const sp = hash2(wx, wy, 43); if (sp < 0.06) m *= 0.94; else if (sp > 0.96) m *= 1.04;
+      const cr = fbm(wx / 5, wy / 70, this.seed + 44, 2); if (cr > 0.76) m *= 0.78; const st = fbm(wx / 9, wy / 130, this.seed + 48, 2); if (st > 0.64) m *= 1 - (st - 0.64) * 0.9;
+      if (lip < 0.012) m *= 0.72; else if (lip < 0.024) m *= 1.08;                                       // the broken lip of the plaster
+      return [c[0] * m, c[1] * m, c[2] * m]; }
+    const sx = ((wx % 112) + 112) % 112; if (sx < 11) { let c = hex(B.cap[1]); let m = sx === 0 ? 0.55 : sx === 1 ? 1.15 : sx === 10 ? 0.6 : 0.78 + vnoise(sx * 1.7, wy / 22, this.seed + 49) * 0.22; if (hash2(sx, wy >> 5, 50) < 0.012) m *= 0.5; return [c[0] * m, c[1] * m, c[2] * m]; }
+    const iy = ((wy % 7) + 7) % 7, row = Math.floor(wy / 7); let c = palD(B.cap, hash2(row, Math.floor((wx + row * 37) / 90), this.seed + 45), 0, 0); let m = 0.7 + hash2(row, 0, 46) * 0.12;
+    if (iy === 6) return [c[0] * 0.2, c[1] * 0.18, c[2] * 0.2]; if (iy === 0) m *= 1.14; if (iy === 5) m *= 0.8; const grain = vnoise(wx / 14, row * 3.3, this.seed + 47); m *= 0.9 + grain * 0.2;
+    if ((((wx + row * 37) % 90) + 90) % 90 === 0) m *= 0.55;
     return [c[0] * m, c[1] * m, c[2] * m];
   }
   roof(wx, wy, sd) {
-    const B = this.B, n = fbm(wx / 110 + sd, wy / 80, this.seed + 51, 3); if (n < 0.4) return this.brick(wx, wy, sd + 4);
-    let c = pal(B.plaster, fbm(wx / 44, wy / 30, this.seed + 52, 2)); let m = 1; const iy = ((wy % 48) + 48) % 48; if (iy === 0) m *= 0.7; else if (iy === 1) m *= 1.08;
+    const B = this.B, n = fbm(wx / 110 + sd, wy / 80, this.seed + 51, 3); if (n < 0.28) return this.brick(wx, wy, sd + 4);
+    let c = palD(B.plaster, fbm(wx / 70, wy / 48, this.seed + 52, 2), wx, wy); let m = 1; const iy = ((wy % 48) + 48) % 48; if (iy === 0) m *= 0.7; else if (iy === 1) m *= 1.08;
     const streak = fbm(wx / 8, wy / 120, this.seed + 53, 2); if (streak > 0.6) m *= 1 - (streak - 0.6) * 1.2; const sp = hash2(wx, wy, 54); if (sp < 0.1) m *= 0.92; else if (sp > 0.95) m *= 1.07;
     return [c[0] * m, c[1] * m, c[2] * m];
   }
@@ -129,17 +138,17 @@ export class RoomPainter {
             if (lf && lx < 2) m *= lx === 0 ? 0.5 : 1.12; if (rt && lx > 29) m *= lx === 31 ? 0.5 : 0.85;
             if (dn && ly > 27) m *= ly === 31 ? 0.4 : 0.62 + (31 - ly) * 0.09;
             // fall into the dark core: bricks stay readable for a few tiles, then dither out to the void
-            const edge = 150 + (fbm(px / 90, py / 90, this.seed + 67, 2) - 0.5) * 120; const f = d < 26 ? 1 : d > edge + 70 ? 0 : 1 - smooth(26, edge + 70, d) * 0.9;
-            const dith = BAYER[(py & 3) * 4 + (px & 3)]; const q = Math.floor(f * 7 + dith) / 7; m *= 0.2 + 0.8 * q;
+            const edge = 150 + (fbm(px / 90, py / 90, this.seed + 67, 2) - 0.5) * 36; const f = d < 26 ? 1 : d > edge + 70 ? 0 : 1 - smooth(26, edge + 70, d) * 0.9;
+            const core = B.core ?? 1; const dith = BAYER[(py & 3) * 4 + (px & 3)]; const q = Math.floor(f * 7 + dith) / 7; m *= (1 - 0.8 * core) + 0.8 * core * q;
             col = [col[0] * m, col[1] * m, col[2] * m];
-            if (d > edge + 30) { const t = smooth(edge + 30, edge + 80, d); col = mix3(col, voidC, t > dith ? 1 : t * 0.6); }
+            if (d > edge + 30) { const t = smooth(edge + 30, edge + 80, d) * core; col = mix3(col, voidC, t > dith ? core : t * 0.6); }
           }
           dM[o] = col[0]; dM[o + 1] = col[1]; dM[o + 2] = col[2]; dM[o + 3] = 255; anyM = true;
           // overhanging growth under ledges and on cap edges goes on the front layer
         } else {
           // ----- back wall -----
           const dOut = this.distOut(px, py); const course = Math.floor(py / 8), bcx = Math.floor((px + (course & 1) * 8) / 16) * 16 + 8, bcy = course * 8 + 4;
-          const reach = 118 + (fbm(bcx / 170, bcy / 150, this.seed + 70, 3) - 0.5) * 230;   // how far the back wall still stands from the rock
+          const reach = (118 + (fbm(bcx / 170, bcy / 150, this.seed + 70, 3) - 0.5) * 230) * (B.reach || 1);   // how far the back wall still stands from the rock
           const dB2 = this.distOut(bcx - (course & 1) * 8, bcy);
           const ar = this.archAt(px, py);
           if (ar && ar.d < 0) { if (ar.d > -7 && (ar.nx < -0.2 || ar.ny < -0.3)) { let col = mix3(hex(B.brick[1]), tint, 0.4); const m = 0.2 + (-ar.d / 7) * 0.14; dB[o] = col[0] * m; dB[o + 1] = col[1] * m; dB[o + 2] = col[2] * m; dB[o + 3] = 255; anyB = true; } }

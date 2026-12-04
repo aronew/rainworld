@@ -20,7 +20,7 @@ export class Player {
   constructor(game) {
     this.game = game; this.A = game.assets; this.man = this.A.manifest; this.spr = new AnimSprite(ORDER.PLAYER); this.slash = new AnimSprite(ORDER.FX); this.slash.mesh.visible = false;
     game.renderer.world.add(this.spr.mesh); game.renderer.world.add(this.slash.mesh);
-    this.light = lightSprite(0xd6dcea, 7.5, 0.5); this.light2 = lightSprite(0xfff0dc, 2.4, 0.32); game.renderer.lights.add(this.light2); game.renderer.lights.add(this.light);
+    this.light = lightSprite(0xd6dcea, 7.5, 0.5); this.light2 = lightSprite(0xfff0dc, 2.4, 0.16); game.renderer.lights.add(this.light2); game.renderer.lights.add(this.light);
     this.rope = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineBasicMaterial({ color: 0xd8cfae })); this.rope.renderOrder = ORDER.PLAYER - 1; this.rope.frustumCulled = false; this.rope.visible = false; game.renderer.world.add(this.rope);
     this.reset(0, 0, 1);
   }
@@ -192,6 +192,6 @@ export class Player {
     let oy = 24 / TILE, ox = 0; if (this.mode === 'swim' && !this.under) { /* sheet waterline sits 20 px above the pivot */ } if (this.mode === 'climb' && this.climb && this.climb.type !== 'hang') ox = 0;
     m.position.set(px + ox, py + oy, 0); m.scale.x = Math.abs(m.scale.x) * f; m.visible = !(this.tInv > 0 && !this.dead && Math.floor(this.tInv * 22) % 2 === 0 && this.mode !== 'hurt');
     const s = this.slash.mesh; if (s.visible) { s.position.set(px + f * 32 / TILE, py + 32 / TILE, 0); s.scale.x = Math.abs(s.scale.x) * f; }
-    this.light.position.set(this.x, this.y + 0.5, 0); this.light2.position.set(this.x, this.y + 0.45, 0); { const k = this.game.view && this.game.view.dark ? 1.5 : 1; this.light.material.color.setRGB(0.84 * 0.5 * k, 0.86 * 0.5 * k, 0.92 * 0.5 * k); }
+    this.light.position.set(this.x, this.y + 0.5, 0); this.light2.position.set(this.x, this.y + 0.45, 0); { const k = this.game.view && this.game.view.dark ? 1.5 : 1; this.light.material.color.setRGB(0.84 * 0.4 * k, 0.86 * 0.4 * k, 0.92 * 0.4 * k); }
     if (this.mode === 'grapple' && this.grap) { const t = clamp(this.grap.t / 0.07, 0, 1); const p = this.rope.geometry.attributes.position; p.setXYZ(0, this.x + f * 0.3, this.y + 0.6, 0); p.setXYZ(1, this.x + (this.grap.x - this.x) * t, this.y + 0.6 + (this.grap.y - this.y - 0.6) * t, 0); p.needsUpdate = true; this.rope.visible = true; } else this.rope.visible = false; }
 }

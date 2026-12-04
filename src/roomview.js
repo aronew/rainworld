@@ -3,6 +3,7 @@ import { THREE, canvasTexture, quad, lightSprite, LAYER_WATER } from './render/r
 import { RoomPainter } from './art/painter.js';
 import { BIOMES } from './art/palettes.js';
 import { Backdrop } from './art/backdrop.js';
+import { Rain } from './rain.js';
 import { Pool } from './water.js';
 import { TILE, CHUNK, VIEW_TW, VIEW_TH } from './config.js';
 import { hash2, hashStr, rng, hex } from './util.js';
@@ -16,9 +17,9 @@ export class RoomView {
     this.game = game; this.room = room; this.R = game.renderer; this.B = BIOMES[room.zone]; this.decor = planDecor(room, this.B); this.painter = new RoomPainter(room, this.B, this.decor);
     this.group = new THREE.Group(); this.R.world.add(this.group); this.lightGroup = new THREE.Group(); this.R.lights.add(this.lightGroup); this.glowGroup = new THREE.Group(); this.R.glow.add(this.glowGroup);
     this.chunks = new Map(); this.nx = Math.ceil(room.w / CHUNK); this.ny = Math.ceil((room.h + 1) / CHUNK);
-    this.backdrop = new Backdrop(this.group, room, this.B, room.zone);
+    this.backdrop = new Backdrop(this.group, room, this.B, room.zone); this.rain = new Rain(game, this.group, room, this.B);
     this.pools = room.pools.map(p => new Pool(this.group, p, this.B, ORDER.WATER)); this.waterMats = this.pools.map(p => p.mat);
-    const dark = room.data.dark && room.data.role !== 'boss'; this.dark = !!dark; this.R.ambient.set(dark ? this.B.ambientDark : this.B.ambient); if (dark) this.R.ambient.multiplyScalar(1.45); this.R.setGrade(this.B.grade);
+    const dark = room.data.dark && room.data.role !== 'boss'; this.dark = !!dark; this.R.ambient.set(dark ? this.B.ambientDark : this.B.ambient); if (dark) this.R.ambient.multiplyScalar(1.45).lerp(new THREE.Color(this.B.ambient), 0.35); this.R.setGrade(this.B.grade);
     this.seed = hashStr(room.id); this.t = 0; this.falls = []; this.flicker = [];
     this._dress();
   }
@@ -51,10 +52,10 @@ export class RoomView {
   // paint the chunks the camera can see; `budget` limits how many new ones per call
   ensure(camX, camY, budget = 1) { const H = this.room.h, x0 = Math.floor((camX - VIEW_TW / 2 - 2) / CHUNK), x1 = Math.floor((camX + VIEW_TW / 2 + 2) / CHUNK), y0 = Math.floor((H - (camY + VIEW_TH / 2 + 2)) / CHUNK), y1 = Math.floor((H - (camY - VIEW_TH / 2 - 2)) / CHUNK);
     for (let cy = Math.max(0, y0); cy <= Math.min(this.ny - 1, y1); cy++) for (let cx = Math.max(0, x0); cx <= Math.min(this.nx - 1, x1); cx++) if (this._chunk(cx, cy) && --budget <= 0) return; }
-  update(dt, camX, camY) { this.t += dt; this.ensure(camX, camY, 1); this.backdrop.update(camX, camY); for (const p of this.pools) p.update(dt);
+  update(dt, camX, camY) { this.t += dt; this.ensure(camX, camY, 1); this.backdrop.update(camX, camY); this.rain.update(dt, camX, camY); for (const p of this.pools) p.update(dt);
     for (const f of this.falls) { f.t.offset.y = (this.t * 2.6) % 1; f.acc += dt; if (f.acc > 0.09 && f.pool) { f.acc = 0; f.pool.splash(f.x + (Math.random() - 0.5) * 0.3, -0.5 - Math.random() * 0.5, 0.25); } }
     for (const f of this.flicker) { const k = 1 + Math.sin(this.t * 9 + f.ph) * f.f * 0.5 + (Math.random() - 0.5) * f.f; f.l.material.color.copy(f.base).multiplyScalar(k); } }
-  dispose() { this.backdrop.dispose(); for (const p of this.pools) p.dispose(); for (const rec of this.chunks.values()) for (const m of rec.meshes) { m.material.map.dispose(); m.material.dispose(); }
+  dispose() { this.backdrop.dispose(); this.rain.dispose(); for (const p of this.pools) p.dispose(); for (const rec of this.chunks.values()) for (const m of rec.meshes) { m.material.map.dispose(); m.material.dispose(); }
     this.R.world.remove(this.group); this.R.lights.remove(this.lightGroup); this.R.glow.remove(this.glowGroup);
     for (const g of [this.group, this.lightGroup, this.glowGroup]) g.traverse(o => { if (o.material && o.material.dispose) o.material.dispose(); }); }
 }

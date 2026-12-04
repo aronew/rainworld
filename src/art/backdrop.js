@@ -44,9 +44,14 @@ export class Backdrop {
     const key = n => this.zone + ':' + n; const get = (n, f) => { if (!cache.has(key(n))) cache.set(key(n), canvasTexture(f())); return cache.get(key(n)).clone(); };
     const sky = get('sky', () => skyCanvas(B)); const sm = add(sky, 0, 0, VIEW_TH + 1, VIEW_TW + 1, 0, 0); sm.material.map.magFilter = THREE.LinearFilter; this.sky = sm;
     if (B.bg.startsWith('district:')) { const d = B.bg.slice(9), base = `assets/districts/${d}/`;
-      const [far, mid, near] = await Promise.all(['background_far', 'background_mid', 'background_near'].map(n => loadTexture(base + n + '.png')));
+      let [far, mid, near] = await Promise.all(['background_far', 'background_mid', 'background_near'].map(n => loadTexture(base + n + '.png')));
+      if (B.bgGrade) { const G = B.bgGrade; [far, mid, near] = [far, mid, near].map((t, i) => { const k = this.zone + ':' + d + i; if (!cache.has(k)) { const im = t.image, c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); if (G.flip) { g.translate(c.width, 0); g.scale(-1, 1); } g.drawImage(im, 0, 0); g.setTransform(1, 0, 0, 1, 0, 0);
+            g.globalCompositeOperation = 'color'; g.globalAlpha = G.amount; g.fillStyle = css(hex(G.tint)); g.fillRect(0, 0, c.width, c.height); g.globalAlpha = 1; g.globalCompositeOperation = 'multiply'; g.fillStyle = css(hex(G.mul || 0xffffff)); g.fillRect(0, 0, c.width, c.height);
+            g.globalCompositeOperation = 'destination-in'; if (G.flip) { g.translate(c.width, 0); g.scale(-1, 1); } g.drawImage(im, 0, 0); cache.set(k, canvasTexture(c)); } return cache.get(k); }); }
       const mk = (t, order, p, scale, anchor, py) => { const tt = t.clone(); tt.wrapS = THREE.MirroredRepeatWrapping; const w = t.image.width * scale / TILE, h = t.image.height * scale / TILE; const m = add(tt, order, p, h, w, anchor, py); m.material.map.wrapS = THREE.MirroredRepeatWrapping; return m; };
       mk(far, 1, 0.06, 2, 0.5, 0.03); mk(mid, 2, 0.16, 2, 0.34, 0.08); mk(near, 3, 0.3, 2, 0.14, 0.16);
+      // the near silhouettes: wreckage between the camera and the room, anchored to the room's floor and sliding faster than the world
+      loadTexture(base + 'foreground_overlay.png').then(t => { if (!this.layers.length) return; const tt = t.clone(); tt.wrapS = THREE.MirroredRepeatWrapping; tt.needsUpdate = true; const w = t.image.width / TILE, h = t.image.height / TILE; const m = layerMesh(tt, 38, h, w); m.material.color.setRGB(0.5, 0.55, 0.6); this.scene.add(m); this.layers.push({ m, p: 1.3, py: 0, hTiles: h, wTiles: w, anchor: 0, front: true }); });
     } else { const machine = B.bg === 'machine';
       add(get('far', () => arcadeCanvas(B, 0, 11, machine)), 1, 0.1, VIEW_TH, VIEW_TW, 0.5, 0.05); add(get('mid', () => arcadeCanvas(B, 1, 23, machine)), 2, 0.28, VIEW_TH, VIEW_TW, 0.5, 0.14); }
     // fog sheet between the depth and the play space
@@ -55,6 +60,7 @@ export class Backdrop {
   }
   update(camX, camY) { const room = this.room;
     for (const L of this.layers) { const m = L.m; if (L.p === 0 && L.py === 0) { m.scale.set(L.wTiles, L.hTiles, 1); m.position.set(camX, camY, 0); continue; }
+      if (L.front) { m.scale.set(VIEW_TW + 1, L.hTiles, 1); const t = m.material.map; t.repeat.x = (VIEW_TW + 1) / L.wTiles; t.offset.x = (camX * L.p) / L.wTiles - t.repeat.x / 2; const bottom = camY - VIEW_TH / 2; m.position.set(camX, bottom + L.hTiles / 2 - 2.6 - Math.max(0, bottom) * 1.3, 0); m.visible = bottom < 5; continue; }
       // the mesh rides the camera; the texture slides underneath it for horizontal parallax
       m.scale.set(VIEW_TW + 1, L.hTiles, 1); const t = m.material.map; t.repeat.x = (VIEW_TW + 1) / L.wTiles; t.offset.x = (camX * L.p) / L.wTiles - t.repeat.x / 2;
       const span = Math.max(0, room.h - VIEW_TH), tY = span > 0 ? clamp((camY - VIEW_TH / 2) / span, 0, 1) : 0.5; // 0 at the room's floor, 1 at its top

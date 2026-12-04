@@ -25,7 +25,7 @@ export class Renderer {
     this.mCopy = sm(`uniform sampler2D t; varying vec2 vUv; void main(){ gl_FragColor = texture2D(t, vUv); }`, { t: { value: null } });
     this.mComp = sm(`uniform sampler2D tScene, tLight, tGlow; uniform float uDark; varying vec2 vUv;
       void main(){ vec3 s = texture2D(tScene, vUv).rgb; vec3 l = texture2D(tLight, vUv).rgb; vec3 g = texture2D(tGlow, vUv).rgb;
-        vec3 c = s * (l * 1.7) + g; gl_FragColor = vec4(c, 1.0); }`, { tScene: { value: null }, tLight: { value: null }, tGlow: { value: null }, uDark: { value: 0 } });
+        vec3 L = l * 1.7; L = min(L, vec3(1.0)) + max(L - 1.0, vec3(0.0)) * 0.42; vec3 c = s * L + g; gl_FragColor = vec4(c, 1.0); }`, { tScene: { value: null }, tLight: { value: null }, tGlow: { value: null }, uDark: { value: 0 } });
     this.mBright = sm(`uniform sampler2D t, tGlow; varying vec2 vUv; void main(){ vec3 c = texture2D(t, vUv).rgb; float l = max(c.r, max(c.g, c.b)); vec3 b = c * smoothstep(0.62, 1.0, l); gl_FragColor = vec4(b + texture2D(tGlow, vUv).rgb * 0.9, 1.0); }`, { t: { value: null }, tGlow: { value: null } });
     this.mBlur = sm(`uniform sampler2D t; uniform vec2 d; varying vec2 vUv; void main(){ vec3 c = texture2D(t, vUv).rgb * 0.227; c += (texture2D(t, vUv + d * 1.385).rgb + texture2D(t, vUv - d * 1.385).rgb) * 0.316; c += (texture2D(t, vUv + d * 3.231).rgb + texture2D(t, vUv - d * 3.231).rgb) * 0.0703; gl_FragColor = vec4(c, 1.0); }`, { t: { value: null }, d: { value: new THREE.Vector2() } });
     this.mFinal = sm(`uniform sampler2D t, tB1, tB2; uniform vec2 uRes, uOut; uniform float uTime, uSat, uContrast, uFlash, uFade; uniform vec3 uLift, uGain, uFlashColor;
@@ -35,7 +35,7 @@ export class Renderer {
         // sharp-bilinear: crisp pixels at any window scale
         vec2 px = vUv * uRes; vec2 scale = max(floor(uOut / uRes), vec2(1.0)); vec2 f = fract(px); vec2 r = clamp(f * scale, 0.0, 0.5) + clamp((f - 1.0) * scale + 0.5, 0.0, 0.5);
         vec3 c = texture2D(t, (floor(px) + r) / uRes).rgb;
-        vec3 bloom = texture2D(tB1, vUv).rgb * 0.55 + texture2D(tB2, vUv).rgb * 0.75; c += bloom * 0.55;
+        vec3 bloom = texture2D(tB1, vUv).rgb * 0.55 + texture2D(tB2, vUv).rgb * 0.75; c += bloom * 0.4;
         c = c * uGain + uLift; float l = dot(c, vec3(0.299, 0.587, 0.114)); c = mix(vec3(l), c, uSat); c = (c - 0.5) * uContrast + 0.5;
         c = c / (1.0 + max(vec3(0.0), c - 0.85) * 0.6);                       // soft shoulder
         vec2 q = vUv - 0.5; float v = smoothstep(0.92, 0.32, length(q * vec2(1.0, 0.82))); c *= mix(0.7, 1.0, v);
