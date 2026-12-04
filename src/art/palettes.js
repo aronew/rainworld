@@ -1,0 +1,58 @@
+// Per-district art direction, taken from the supplied mockups and district packs.
+// Colors are 0xRRGGBB. `mat` picks the wall material the painter lays behind the rim.
+export const BIOMES = {
+  veins: {
+    name: 'The Brick Veins', mat: 'brick',
+    brick: [0x7a4438, 0x6b3a31, 0x8a5040, 0x5c3029, 0x94604a], mortar: 0x3b2a29, plaster: [0x8f8a80, 0x7d786f, 0xa39e92],
+    cap: [0x9a9a8c, 0x86877a, 0xb0b0a0], capDark: 0x4f5048, moss: [0x6f8a3a, 0x556e2c, 0x8fa64a, 0x3f5524],
+    void: 0x07090c, back: { tint: 0x2c3a44, mix: 0.42, dark: 0.62 }, metal: [0x6d4a3a, 0x8a5a40, 0x4a3530, 0xa8714a],
+    fog: 0x24343c, sky: [0x0c1418, 0x1a2a32, 0x2c444c], water: { shallow: 0x3f8f8a, deep: 0x0c2c33, foam: 0xcfe9e2 },
+    ambient: 0x7f8ca3, ambientDark: 0x3a4250, lamp: 0xffb060, grade: { lift: [0.00, 0.012, 0.02], gain: [1.04, 1.0, 0.98], sat: 1.06, contrast: 1.08 },
+    rain: 0.0, drips: 1.0, bg: 'arcade',
+  },
+  overflow: {
+    name: 'The Overflow Works', mat: 'concrete',
+    brick: [0x6f4a40, 0x5f3d36, 0x7d5647, 0x533630], mortar: 0x33292a, plaster: [0x7f8580, 0x6d736f, 0x90958e],
+    cap: [0x8e958f, 0x79807b, 0xa4aaa2], capDark: 0x464c4a, moss: [0x6a8a3c, 0x4f6c2c, 0x88a34c, 0x3a5224],
+    void: 0x06080b, back: { tint: 0x33434c, mix: 0.42, dark: 0.62 }, metal: [0x7a4a34, 0x96583a, 0x53362c, 0xb5733f],
+    fog: 0x33464f, sky: [0x10191f, 0x25353f, 0x3d5560], water: { shallow: 0x4a9a96, deep: 0x0d3038, foam: 0xd8efe8 },
+    ambient: 0x8b9cb0, ambientDark: 0x404a56, lamp: 0xffb868, grade: { lift: [0.0, 0.012, 0.022], gain: [1.0, 1.0, 1.02], sat: 1.0, contrast: 1.06 },
+    rain: 0.6, drips: 1.0, bg: 'arcade',
+  },
+  pump: {
+    name: 'The Deep Pump', mat: 'iron',
+    brick: [0x643e37, 0x54332e, 0x70483d, 0x472a27], mortar: 0x2a2224, plaster: [0x6d6f72, 0x5c5e62, 0x7d7f80],
+    cap: [0x7d8286, 0x696e72, 0x91969a], capDark: 0x3c4044, moss: [0x5f7d3a, 0x47622b, 0x7a9648, 0x334a22],
+    void: 0x050609, back: { tint: 0x27323c, mix: 0.42, dark: 0.62 }, metal: [0x70402e, 0x8c4f33, 0x4a2c25, 0xa9663a],
+    fog: 0x222e38, sky: [0x090e13, 0x16212a, 0x293a46], water: { shallow: 0x35807e, deep: 0x08242b, foam: 0xc4e0da },
+    ambient: 0x707e95, ambientDark: 0x2e3642, lamp: 0xffa850, grade: { lift: [0.0, 0.008, 0.02], gain: [1.03, 0.99, 0.98], sat: 1.0, contrast: 1.12 },
+    rain: 0.35, drips: 1.2, bg: 'machine',
+  },
+  line: {
+    name: 'The Drowned Line', mat: 'tile',
+    brick: [0x6a4a42, 0x593c36, 0x775547, 0x4c312d], mortar: 0x2e2829, plaster: [0xb9bdb4, 0xa3a89f, 0xc9ccc2],
+    cap: [0x8b8f8a, 0x777b77, 0xa0a49e], capDark: 0x414543, moss: [0x66853b, 0x4c672b, 0x84a04a, 0x385023],
+    void: 0x05080a, back: { tint: 0x2a3d40, mix: 0.42, dark: 0.62 }, metal: [0x6f4733, 0x8a563a, 0x4b322a, 0xa66d42],
+    fog: 0x1d3436, sky: [0x081214, 0x143034, 0x245055], water: { shallow: 0x3f9590, deep: 0x0a2b30, foam: 0xd2ece6 },
+    ambient: 0x8193a3, ambientDark: 0x35424a, lamp: 0xffb25e, grade: { lift: [0.0, 0.016, 0.018], gain: [0.99, 1.02, 1.0], sat: 1.02, contrast: 1.08 },
+    rain: 0.0, drips: 1.4, bg: 'district:drowned_line',
+  },
+  walls: {
+    name: 'The Walls Between', mat: 'lath',
+    brick: [0x86493a, 0x753e33, 0x945644, 0x65342b, 0xa06650], mortar: 0x3d2b28, plaster: [0xa59a84, 0x92876f, 0xb8ad96],
+    cap: [0x8f7a5c, 0x7a6649, 0xa38e6e], capDark: 0x4a3b2a, moss: [0x73903e, 0x58722e, 0x8fa84e, 0x415826],
+    void: 0x090708, back: { tint: 0x3a3440, mix: 0.42, dark: 0.62 }, metal: [0x6d4a3a, 0x86583e, 0x48332c, 0xa26c46],
+    fog: 0x3b4460, sky: [0x1e2238, 0x4a4868, 0x8a6f8a], water: { shallow: 0x4b8f95, deep: 0x10303a, foam: 0xd8ece8 },
+    ambient: 0x9796ac, ambientDark: 0x453f4c, lamp: 0xffc070, grade: { lift: [0.012, 0.006, 0.02], gain: [1.05, 1.0, 0.97], sat: 1.05, contrast: 1.06 },
+    rain: 0.5, drips: 0.4, bg: 'district:walls_between',
+  },
+  gardens: {
+    name: 'The High Gardens', mat: 'roof',
+    brick: [0x7d4b40, 0x6d4037, 0x8b5749, 0x5d362f], mortar: 0x382b2c, plaster: [0x80808c, 0x6e6e7a, 0x92929c],
+    cap: [0x8c8c98, 0x777783, 0xa2a2ac], capDark: 0x45454f, moss: [0x7b9a40, 0x5e7a30, 0x99b452, 0x445c28],
+    void: 0x0a0a10, back: { tint: 0x4a4864, mix: 0.42, dark: 0.62 }, metal: [0x6a5048, 0x84604e, 0x473834, 0x9c7458],
+    fog: 0x6a6790, sky: [0x3a3a5c, 0x77709a, 0xd08a8e], water: { shallow: 0x5a93a0, deep: 0x1a3444, foam: 0xe0f0ee },
+    ambient: 0xa3a3c2, ambientDark: 0x5a556a, lamp: 0xffc878, grade: { lift: [0.014, 0.006, 0.026], gain: [1.03, 0.99, 1.02], sat: 1.05, contrast: 1.04 },
+    rain: 1.0, drips: 0.2, bg: 'district:high_gardens',
+  },
+};

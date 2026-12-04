@@ -1,0 +1,12 @@
+{
+  "name": "rat-city",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Rat City: a 2D metroidvania about a rat climbing out of a slowly flooding city (Three.js)",
+  "type": "module",
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "world": "node world/build_config.js && node tools/room-kit/scripts/generate.js --config world/config.json --seed 62 --out world/world.json --quiet && node tools/room-kit/scripts/terrain.js --world world/world.json --config world/config.json --out world/world_terrain.json && node world/critical_path.js && node tools/export_world.mjs"
+  },
+  "dependencies": { "three": "^0.170.0" }
+}
