@@ -8,17 +8,17 @@ import { ORDER } from './roomview.js';
 import { lightSprite, THREE } from './render/renderer.js';
 import { FX, PALETTES } from './assets.js';
 
-const HW = RAT.hw, HH = RAT.h, EPS = 0.001;
+const HW = RAT.hw, HH = RAT.h, K = RAT.k, EPS = 0.001;
 // melee boxes relative to the feet, facing right: [x0, y0, x1, y1], damage multiplier, knockback
 const ATK = {
-  Attack1: { box: [0.1, 0.0, 2.5, 1.4], mul: 1, kb: 5, lunge: 2.5 }, Attack2: { box: [0.0, 0.1, 2.7, 1.7], mul: 1, kb: 5, lunge: 3 }, Attack3: { box: [-0.2, -0.1, 3.1, 2.1], mul: 1.6, kb: 9, lunge: 5, stop: 0.09 },
-  JumpAttack: { box: [0.0, -0.4, 2.6, 1.7], mul: 1, kb: 5 }, UpAttack: { box: [-1.2, 0.5, 1.2, 3.1], mul: 1, kb: 3, up: 1 }, DownAttack: { box: [-1.1, -2.3, 1.1, 0.5], mul: 1, kb: 2, down: 1 },
-  HeavyAttack: { box: [-0.6, -0.2, 3.7, 2.5], mul: 2.6, kb: 14, lunge: 4, stop: 0.13 },
+  Attack1: { box: [0.14, 0.0, 3.5, 1.96], mul: 1, kb: 5, lunge: 2.5 }, Attack2: { box: [0.0, 0.14, 3.78, 2.38], mul: 1, kb: 5, lunge: 3 }, Attack3: { box: [-0.28, -0.14, 4.34, 2.94], mul: 1.6, kb: 9, lunge: 5, stop: 0.09 },
+  JumpAttack: { box: [0.0, -0.56, 3.64, 2.38], mul: 1, kb: 5 }, UpAttack: { box: [-1.68, 0.7, 1.68, 4.34], mul: 1, kb: 3, up: 1 }, DownAttack: { box: [-1.54, -3.22, 1.54, 0.7], mul: 1, kb: 2, down: 1 },
+  HeavyAttack: { box: [-0.84, -0.28, 5.18, 3.5], mul: 2.6, kb: 14, lunge: 4, stop: 0.13 },
 };
 
 export class Player {
   constructor(game) {
-    this.game = game; this.A = game.assets; this.man = this.A.manifest; this.spr = new AnimSprite(ORDER.PLAYER); this.slash = new AnimSprite(ORDER.FX); this.slash.mesh.visible = false;
+    this.game = game; this.A = game.assets; this.man = this.A.manifest; this.spr = new AnimSprite(ORDER.PLAYER); this.slash = new AnimSprite(ORDER.FX); this.slash.k = K; this.slash.mesh.visible = false;
     game.renderer.world.add(this.spr.mesh); game.renderer.world.add(this.slash.mesh);
     this.light = lightSprite(0xd6dcea, 6.5, 0.2); this.light2 = lightSprite(0xfff0dc, 2.4, 0.06); game.renderer.lights.add(this.light2); game.renderer.lights.add(this.light);
     this.rope = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineBasicMaterial({ color: 0xd8cfae })); this.rope.renderOrder = ORDER.PLAYER - 1; this.rope.frustumCulled = false; this.rope.visible = false; game.renderer.world.add(this.rope);
@@ -48,14 +48,14 @@ export class Player {
   // ---------- per-step update ----------
   update(dt) {
     const g = this.game, I = g.input, room = g.room; if (this.dead) { this.spr.update(dt); this._place(); return; }
-    this.tInv -= dt; this.tDashCd -= dt; this.tBuffer -= dt; this.tCoyote -= dt; this.tWallLock -= dt; this.tNoClimb -= dt; this.tCombo -= dt; this.tWallGrace -= dt; this.landT -= dt;
+    this.tInv -= dt; this.tGrace = (this.tGrace || 0) - dt; this.tDashCd -= dt; this.tBuffer -= dt; this.tCoyote -= dt; this.tWallLock -= dt; this.tNoClimb -= dt; this.tCombo -= dt; this.tWallGrace -= dt; this.landT -= dt;
     const locked = this.lock > 0; if (locked) this.lock -= dt;
     const ax = locked ? 0 : I.axisX, ay = locked ? 0 : I.axisY; if (!locked && I.pressed('jump')) this.tBuffer = M.buffer;
     // water
     const surf = room.surfaceAbove(this.x, this.y + 0.25), sub = surf === null ? 0 : surf - this.y, depth = surf === null ? 0 : room.waterDepthAt(this.x, this.y + 0.25) + (surf - Math.floor(surf)) - 1;
     const inWater = sub > 0.12; if (inWater !== this.wasInWater) { const pool = g.view.poolAt(this.x, this.y); if (pool && Math.abs(this.vy) > 3) { pool.splash(this.x, clamp(this.vy * 0.09, -1.6, 1.6), 0.7); g.fx.spawn(inWater ? FX.splashIn : FX.splashOut, this.x, pool.top + 0.72, { ms: 55 }); g.audio.play(inWater ? 'splash' : 'splashOut', { vol: clamp(Math.abs(this.vy) / 20, 0.2, 1) }); } this.wasInWater = inWater; }
     if (this.mode === 'hurt') { this.tHurt -= dt; if (this.tHurt <= 0) this.mode = 'normal'; }
-    if (this.mode === 'normal' && sub > 0.72 && surf !== null && !this.blocked(this.x, this.y) && (room.inWater(this.x, this.y - 0.3) || this.vy < 0 && sub > 0.9)) { this.mode = 'swim'; this.atk = null; this.sprint = false; this.vy *= 0.35; this.swimDive = this.vy < -6 ? 0.25 : 0; }
+    if (this.mode === 'normal' && sub > 0.72 * K && surf !== null && !this.blocked(this.x, this.y) && (room.inWater(this.x, this.y - 0.3) || this.vy < 0 && sub > 0.9 * K)) { this.mode = 'swim'; this.atk = null; this.sprint = false; this.vy *= 0.35; this.swimDive = this.vy < -6 ? 0.25 : 0; }
 
     if (this.mode === 'dash') this._dash(dt);
     else if (this.mode === 'grapple') this._grapple(dt);
@@ -82,11 +82,12 @@ export class Player {
     if (ax !== 0 && !busy && !hurt && this.tWallLock <= 0) this.face = ax;
     // jump
     const canJump = !hurt && !busy;
-    if (canJump && this.tBuffer > 0 && (this.grounded || this.tCoyote > 0)) { this.vy = M.jumpSpeed; this.tHold = M.jumpHold; this.tBuffer = 0; this.tCoyote = 0; this.grounded = false; this.crouch = false; g.fx.spawn(FX.dustJump, this.x, this.y + 0.28, { flip: this.face < 0 }); g.audio.play('jump'); this.djAnim = false; }
-    else if (canJump && this.tBuffer > 0 && !this.grounded && this.has('walljump') && (this.wallSlide || this.tWallGrace > 0)) { const d = this.wallDir; this.vx = -d * M.wallKickX; this.vy = M.wallKickY; this.face = -d; this.tWallLock = M.wallLock; this.tHold = 0.1; this.tBuffer = 0; this.tWallGrace = 0; this.usedDJ = false; this.airDashed = false; g.fx.spawn(FX.dustJump, this.x + d * 0.3, this.y + 0.4, { rot: d > 0 ? Math.PI / 2 : -Math.PI / 2 }); g.audio.play('jump', { rate: 1.15 }); this.djAnim = false; }
-    else if (canJump && this.tBuffer > 0 && !this.grounded && this.has('doublejump') && !this.usedDJ) { this.vy = M.doubleJumpSpeed; this.tHold = M.doubleJumpHold; this.usedDJ = true; this.tBuffer = 0; this.djAnim = true; this.spr.set('DoubleJump', this.man.anims.DoubleJump, this.A.rat.DoubleJump, true); g.fx.spawn(FX.ring(this.palette), this.x, this.y + 0.1, { ms: 45, scale: 1.4 }); g.audio.play('djump'); }
-    if (this.tHold > 0) { if (I.down('jump') && !locked) { this.tHold -= dt; this.vy = Math.max(this.vy, this.usedDJ && this.djAnim ? M.doubleJumpSpeed : this.vy); } else { this.tHold = 0; if (this.vy > 8) this.vy = 8; } }
-    else this.vy -= M.gravity * dt;
+    if (canJump && this.tBuffer > 0 && (this.grounded || this.tCoyote > 0)) { this.vy = M.jumpSpeed; this.tHold = 1; this.tBuffer = 0; this.tCoyote = 0; this.grounded = false; this.crouch = false; g.fx.spawn(FX.dustJump, this.x, this.y + 0.28, { flip: this.face < 0 }); g.audio.play('jump'); this.djAnim = false; }
+    else if (canJump && this.tBuffer > 0 && !this.grounded && this.has('walljump') && (this.wallSlide || this.tWallGrace > 0)) { const d = this.wallDir; this.vx = -d * M.wallKickX; this.vy = M.wallKickY; this.face = -d; this.tWallLock = M.wallLock; this.tHold = 1; this.tBuffer = 0; this.tWallGrace = 0; this.usedDJ = false; this.airDashed = false; g.fx.spawn(FX.dustJump, this.x + d * 0.3, this.y + 0.4, { rot: d > 0 ? Math.PI / 2 : -Math.PI / 2 }); g.audio.play('jump', { rate: 1.15 }); this.djAnim = false; }
+    else if (canJump && this.tBuffer > 0 && !this.grounded && this.has('doublejump') && !this.usedDJ) { this.vy = M.doubleJumpSpeed; this.tHold = 1; this.usedDJ = true; this.tBuffer = 0; this.djAnim = true; this.spr.set('DoubleJump', this.man.anims.DoubleJump, this.A.rat.DoubleJump, true); g.fx.spawn(FX.ring(this.palette), this.x, this.y + 0.1, { ms: 45, scale: 1.4 }); g.audio.play('djump'); }
+    // one arc under gravity all the way: holding jump lightens the rise, letting go cuts it short, and the top of the arc hangs a moment
+    { let grav = M.gravity; if (this.tHold > 0) { if (this.vy <= 0) this.tHold = 0; else if (I.down('jump') && !locked) grav = M.jumpGravity; else { this.tHold = 0; this.vy *= 0.45; } }
+      if (!this.grounded && Math.abs(this.vy) < M.hangSpeed) grav *= M.hangGravity; this.vy -= grav * dt; }
     // wall slide
     this.wallSlide = false; if (this.has('walljump') && !this.grounded && this.vy < 0 && !hurt) { for (const d of [1, -1]) { const w = this.touchingWall(d); if (w && (ax === d) && room.slideable(w[0], w[1], -d)) { this.wallSlide = true; this.wallDir = d; this.tWallGrace = 0.12; this.vy = Math.max(this.vy, -M.wallSlideSpeed); this.face = -d; this.usedDJ = false; this.airDashed = false; } } }
     if (this.vy < -M.maxFall) this.vy = -M.maxFall; if (inWater && !this.grounded) { this.vy = Math.max(this.vy, -9); }
@@ -107,12 +108,12 @@ export class Player {
     if (ax !== 0 && !this.blocked(this.x + ax * 0.5, this.y) && this.game.room.solid(Math.floor(this.x + ax * 0.75), Math.floor(this.y - 0.3))) { this.mode = 'normal'; this.tNoClimb = 0.25; this.x += ax * 0.4; this.vx = ax * 3; } }
   _swim(dt, ax, ay, surf, sub) { const g = this.game, room = g.room, I = g.input; this.grounded = false; this.usedDJ = false; this.airDashed = false;
     if (surf === null || sub < 0.2) { this.mode = 'normal'; return; }
-    const floatY = surf - 0.62, diving = ay < 0 || this.swimDive > 0; this.swimDive -= dt; this.under = this.y < floatY - 0.3;
+    const floatY = surf - 0.62 * K, diving = ay < 0 || this.swimDive > 0; this.swimDive -= dt; this.under = this.y < floatY - 0.3 * K;
     this.vx = approach(this.vx, ax * M.swimSpeed, 26 * dt); if (ax) this.face = ax;
     if (diving) this.vy = approach(this.vy, ay < 0 ? -M.swimSpeed : this.vy * 0.9, 30 * dt); else if (ay > 0 && this.under) this.vy = approach(this.vy, M.swimSpeed * 1.2, 34 * dt);
     else { const d = floatY - this.y; this.vy += (d * 46 - this.vy * 7) * dt; if (this.under) this.vy = Math.max(this.vy, Math.min(4.2, d * 5)); }
-    if (this.tBuffer > 0 && this.y > floatY - 0.55) { this.tBuffer = 0; this.mode = 'normal'; this.vy = M.swimHopY; this.tHold = 0; this.djAnim = false; this.exitT = 0.3; const pool = g.view.poolAt(this.x, this.y); if (pool) { pool.splash(this.x, 1.3, 0.7); g.fx.spawn(FX.splashOut, this.x, pool.top + 0.72, { ms: 55 }); } g.audio.play('splashOut'); return; }
-    this.moveX(this.vx * dt); const landed = this.moveY(this.vy * dt); if (landed && sub < 1.25) { this.mode = 'normal'; this.grounded = true; this.vy = 0; } else if (landed) this.vy = 0;
+    if (this.tBuffer > 0 && this.y > floatY - 0.55 * K) { this.tBuffer = 0; this.mode = 'normal'; this.vy = M.swimHopY; this.tHold = 0; this.djAnim = false; this.exitT = 0.3; const pool = g.view.poolAt(this.x, this.y); if (pool) { pool.splash(this.x, 1.3, 0.7); g.fx.spawn(FX.splashOut, this.x, pool.top + 0.72, { ms: 55 }); } g.audio.play('splashOut'); return; }
+    this.moveX(this.vx * dt); const landed = this.moveY(this.vy * dt); if (landed && sub < 1.25 * K) { this.mode = 'normal'; this.grounded = true; this.vy = 0; } else if (landed) this.vy = 0;
     if (this.y > floatY) { this.y = Math.min(this.y, floatY + 0.08); }
     this.swimT += dt * (Math.abs(this.vx) + 1); if (this.swimT > 2.4) { this.swimT = 0; const pool = g.view.poolAt(this.x, this.y); if (pool && !this.under) pool.splash(this.x - this.face * 0.5, 0.35, 0.5); } }
   _dash(dt) { const g = this.game; this.tDash -= dt; this.vx = this.face * M.dashSpeed; this.vy = 0; this.moveX(this.vx * dt); if (this.tDash <= 0 || this.wall) { this.mode = 'normal'; this.vx = this.face * M.run; this.tDashCd = M.dashCooldown; this.sprint = g.input.down('dash'); } }
@@ -163,7 +164,7 @@ export class Player {
     if (this.spr.done) { a.done = true; this.atk = null; this.slash.mesh.visible = false; }
     else if (a.air && this.grounded && a.name !== 'UpAttack') { this.atk = null; this.slash.mesh.visible = false; } }
 
-  hurt(dmg, fromX, opts = {}) { const g = this.game; if (this.dead || (this.tInv > 0 && !opts.force) || (this.mode === 'dash' && !opts.force)) return false; g.save.hp -= dmg; this.tInv = M.invuln; this.atk = null; this.shoot = null; this.cast = null; if (this.focus > 0) this._endFocus(false); this.rope.visible = false; this.grap = null; this.sprint = false;
+  hurt(dmg, fromX, opts = {}) { const g = this.game; if (this.dead || ((this.tInv > 0 || this.tGrace > 0) && !opts.force) || (this.mode === 'dash' && !opts.force)) return false; g.save.hp -= dmg; this.tInv = M.invuln; this.atk = null; this.shoot = null; this.cast = null; if (this.focus > 0) this._endFocus(false); this.rope.visible = false; this.grap = null; this.sprint = false;
     g.hitstop = Math.max(g.hitstop, 0.13); g.renderer.shake = Math.max(g.renderer.shake, 0.5); g.renderer.flash = 0.22; g.renderer.flashColor.set(0x200808); g.audio.play('hurt');
     if (g.save.hp <= 0) { this.die(); return true; } const d = this.x >= fromX ? 1 : -1; this.mode = 'hurt'; this.tHurt = 0.28; this.vx = d * 9; this.vy = 11; this.grounded = false; this.face = -d; this.spr.set('HurtKnockback', this.man.anims.HurtKnockback, this.A.rat.HurtKnockback, true); return true; }
   die() { this.dead = true; this.mode = 'dead'; this.vx = 0; this.vy = 0; this.spr.set('Death', this.man.anims.Death, this.A.rat.Death, true); this.game.onDeath(); }
@@ -189,14 +190,14 @@ export class Player {
     const fi = S.frame; if (fi !== this.lastFoot && (S.name === 'Run' ? (fi === 2 || fi === 7) : (fi === 2 || fi === 8))) { this.game.audio.play(inWater ? 'wade' : 'step', { vol: S.name === 'Run' ? 0.5 : 0.32, rate: 0.9 + Math.random() * 0.25 }); if (inWater) { const pool = this.game.view.poolAt(this.x, this.y); if (pool) pool.splash(this.x, -0.5, 0.4); } } this.lastFoot = fi;
   }
   _place() { const m = this.spr.mesh, px = Math.round(this.x * TILE) / TILE, py = Math.round(this.y * TILE) / TILE; const f = this.face;
-    let oy = 24 / TILE, ox = 0; if (this.mode === 'swim' && !this.under) { /* sheet waterline sits 20 px above the pivot */ } if (this.mode === 'climb' && this.climb && this.climb.type !== 'hang') ox = 0;
+    let oy = (this.man.pivot[1] - this.man.frame[1] / 2) / TILE, ox = 0; if (this.mode === 'swim' && !this.under) { /* sheet waterline sits 20 px above the pivot */ } if (this.mode === 'climb' && this.climb && this.climb.type !== 'hang') ox = 0;
     m.position.set(px + ox, py + oy, 0); m.scale.x = Math.abs(m.scale.x) * f; m.visible = !(this.tInv > 0 && !this.dead && Math.floor(this.tInv * 22) % 2 === 0 && this.mode !== 'hurt');
-    const s = this.slash.mesh; if (s.visible) { s.position.set(px + f * 32 / TILE, py + 32 / TILE, 0); s.scale.x = Math.abs(s.scale.x) * f; }
-    this.light.position.set(this.x, this.y + 0.5, 0); this.light2.position.set(this.x, this.y + 0.45, 0); { const k = this.game.view && this.game.view.dark ? 2.2 : 1; this.light.material.color.setRGB(0.86 * 0.14 * k, 0.86 * 0.14 * k, 0.86 * 0.14 * k); }
+    const s = this.slash.mesh; if (s.visible) { s.position.set(px + f * 32 * K / TILE, py + 32 * K / TILE, 0); s.scale.x = Math.abs(s.scale.x) * f; }
+    this.light.position.set(this.x, this.y + 0.7, 0); this.light2.position.set(this.x, this.y + 0.65, 0); { const k = this.game.view && this.game.view.dark ? 2.2 : 1; this.light.material.color.setRGB(0.86 * 0.14 * k, 0.86 * 0.14 * k, 0.86 * 0.14 * k); }
     // the rat keeps a floor of its own brightness whatever the room's light does to it, and a contact shadow pins it to the ground
-    if (!this.rim) { this.rim = new THREE.Mesh(m.geometry, new THREE.MeshBasicMaterial({ transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, color: 0x34322e })); this.rim.frustumCulled = false; this.game.renderer.glow.add(this.rim);
+    if (!this.rim) { this.rim = new THREE.Mesh(m.geometry, new THREE.MeshBasicMaterial({ transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, color: 0x161514 })); this.rim.frustumCulled = false; this.game.renderer.glow.add(this.rim);
       const c = document.createElement('canvas'); c.width = 28; c.height = 6; const g = c.getContext('2d'); g.fillStyle = 'rgba(0,0,0,0.5)'; g.fillRect(4, 2, 20, 2); g.fillRect(8, 1, 12, 4); g.fillStyle = 'rgba(0,0,0,0.28)'; g.fillRect(1, 2, 26, 2); const t = new THREE.CanvasTexture(c); t.magFilter = t.minFilter = THREE.NearestFilter; t.colorSpace = THREE.LinearSRGBColorSpace; t.generateMipmaps = false;
-      this.shadow = new THREE.Mesh(new THREE.PlaneGeometry(28 / TILE, 6 / TILE), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthTest: false, depthWrite: false })); this.shadow.renderOrder = ORDER.PLAYER - 2; this.shadow.frustumCulled = false; this.game.renderer.world.add(this.shadow); }
+      this.shadow = new THREE.Mesh(new THREE.PlaneGeometry(40 / TILE, 8 / TILE), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthTest: false, depthWrite: false })); this.shadow.renderOrder = ORDER.PLAYER - 2; this.shadow.frustumCulled = false; this.game.renderer.world.add(this.shadow); }
     { const r = this.rim; if (r.material.map !== m.material.map) { r.material.map = m.material.map; r.material.needsUpdate = true; } r.position.copy(m.position); r.scale.copy(m.scale); r.visible = m.visible && !!m.material.map; this.shadow.visible = this.grounded && this.mode !== 'swim' && !this.dead; this.shadow.position.set(px, py + 1 / TILE, 0); }
     if (this.mode === 'grapple' && this.grap) { const t = clamp(this.grap.t / 0.07, 0, 1); const p = this.rope.geometry.attributes.position; p.setXYZ(0, this.x + f * 0.3, this.y + 0.6, 0); p.setXYZ(1, this.x + (this.grap.x - this.x) * t, this.y + 0.6 + (this.grap.y - this.y - 0.6) * t, 0); p.needsUpdate = true; this.rope.visible = true; } else this.rope.visible = false; }
 }

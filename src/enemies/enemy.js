@@ -22,7 +22,7 @@ export class Enemy {
   go(s) { this.state = s; this.tState = 0; }
   dxP() { return this.P.x - this.x; } dyP() { return this.P.y + 0.4 - (this.y + this.h / 2); } distP() { return Math.hypot(this.dxP(), this.dyP()); }
   los() { const r = this.room, x0 = this.x, y0 = this.y + this.h * 0.6, dx = this.P.x - x0, dy = this.P.y + 0.4 - y0, n = Math.ceil(Math.hypot(dx, dy) * 2); for (let i = 1; i < n; i++) if (r.solid(Math.floor(x0 + dx * i / n), Math.floor(y0 + dy * i / n))) return false; return true; }
-  sees(range, vert = 4) { return !this.P.dead && Math.abs(this.dxP()) < range && Math.abs(this.dyP()) < vert && this.los(); }
+  sees(range, vert = 4) { return !this.P.dead && !(this.stage.tQuiet > 0) && Math.abs(this.dxP()) < range && Math.abs(this.dyP()) < vert && this.los(); }
   move(dt, grav = true) { const r = this.room; if (grav) { this.vy -= G * dt; if (this.vy < -26) this.vy = -26; } this.hitWall = 0;
     let nx = this.x + this.vx * dt; const y0 = Math.floor(this.y + 0.05), y1 = Math.floor(this.y + this.h - 0.05);
     if (this.vx > 0) { const cx = Math.floor(nx + this.hw); for (let cy = y0; cy <= y1; cy++) if (r.solid(cx, cy)) { nx = cx - this.hw - 0.001; this.hitWall = 1; break; } } else if (this.vx < 0) { const cx = Math.floor(nx - this.hw); for (let cy = y0; cy <= y1; cy++) if (r.solid(cx, cy)) { nx = cx + 1 + this.hw + 0.001; this.hitWall = -1; break; } }
@@ -33,7 +33,7 @@ export class Enemy {
   wallAhead(dir) { const r = this.room, fx = Math.floor(this.x + dir * (this.hw + 0.25)); return r.solid(fx, Math.floor(this.y + 0.2)) || r.solid(fx, Math.floor(this.y + this.h - 0.1)); }
   update(dt) { this.t += dt; this.tState += dt; this.flash = Math.max(0, this.flash - dt * 9); this.rig.uFlash.value = this.flash > 0.35 ? 1 : this.flash * 2; this.hitsRecent = Math.max(0, this.hitsRecent - dt * 0.9);
     if (this.dead) { this.dying(dt); return; } if (this.stun > 0) { this.stun -= dt; this.stunned(dt); } else this.think(dt);
-    if (this.contact && !this.P.dead) { const p = this.P, pb = { x0: p.x - 0.3, y0: p.y + 0.05, x1: p.x + 0.3, y1: p.y + 0.7 }; for (const b of this.hitBoxes()) if (b.x0 < pb.x1 && b.x1 > pb.x0 && b.y0 < pb.y1 && b.y1 > pb.y0) { if (p.hurt(this.contact, (b.x0 + b.x1) / 2)) this.onHitPlayer(); break; } }
+    if (this.contact && !this.P.dead) { const p = this.P, pb = { x0: p.x - 0.34, y0: p.y + 0.06, x1: p.x + 0.34, y1: p.y + 0.95 }; for (const b of this.hitBoxes()) if (b.x0 < pb.x1 && b.x1 > pb.x0 && b.y0 < pb.y1 && b.y1 > pb.y0) { if (p.hurt(this.contact, (b.x0 + b.x1) / 2)) this.onHitPlayer(); break; } }
     this.draw(dt); }
   stunned(dt) { this.vx = approach(this.vx, 0, 30 * dt); this.move(dt, this.spec.fly ? false : true); if (this.spec.fly) { this.vy = approach(this.vy, 0, 30 * dt); this.y += this.vy * dt; } }
   onHitPlayer() { }
@@ -48,7 +48,7 @@ export class Enemy {
 
 // ---------- small animals drawn from a frame strip ----------
 class Critter extends Enemy {
-  build() { const s = this.spec; this.sheet = art(s.key, s.art); this.part = this.rig.add({ canvas: this.sheet.canvas, fw: this.sheet.fw, fh: this.sheet.fh, px: this.sheet.fw / 2, py: s.py ?? this.sheet.fh - 1 }); this.anim = 'walk'; this.af = 0; this.rot = 0; if (s.eye) this.glow = this.rig.eye(s.eye, 0.22, 0.7); }
+  build() { const s = this.spec; this.sheet = art(s.key, s.art); this.part = this.rig.add({ canvas: this.sheet.canvas, fw: this.sheet.fw, fh: this.sheet.fh, px: this.sheet.fw / 2, py: s.py != null ? Math.round(s.py * Art.ZOOM) : this.sheet.fh - 1 }); this.hw *= 1.45; this.h *= 1.45; this.anim = 'walk'; this.af = 0; this.rot = 0; if (s.eye) this.glow = this.rig.eye(s.eye, 0.3, 0.7); }
   frame(name, fps = 10) { const a = this.sheet.anims[name] || this.sheet.anims.walk || this.sheet.anims.fly || this.sheet.anims.swim || [0]; if (name !== this.anim) { this.anim = name; this.af = 0; } return a[Math.floor(this.af * fps) % a.length]; }
   put(name, fps, dt, oy = 0) { const f = this.frame(name, fps); this.af += dt; this.part.set(this.x, this.y + oy, this.dead ? (this.spin || 0) : this.rot, this.face, f); if (this.glow) this.glow.position.set(this.x + this.face * this.hw * 0.7, this.y + this.h * 0.6, 0); }
 }
@@ -301,5 +301,7 @@ export const ROSTER = {
   'Kestrel': { cls: Bird, key: 'kestrel', kind: 'raptor', scale: 1.05, R: ramp(0x3a1c10, 0x7a4220, 0xb06c38, 0xdca468), belly: [[232, 214, 180], [246, 236, 214]], tip: [40, 30, 30], tailTip: [30, 26, 26], beak: [230, 190, 60], speed: 7, dive: 23, height: 7, wind: 0.6, stoop: true, cool: 1.4, radius: 2.5, noPerch: true, mass: 1.6, eye: 0xffd040 },
   'Roof Cat': cat('roof', 1.16, ramp(0x08080a, 0x18181c, 0x2c2c32, 0x48484e), { belly: [[220, 220, 220], [246, 246, 246]], run: 8, pounceRange: 10.5, wind: 0.42, eye: 0x9cff7a, eyeRGB: [156, 255, 122] }),
 };
+// The rat grew, and so did everything that hunts it: cats and birds tower over it, snakes run long.
+for (const s of Object.values(ROSTER)) { if (s.cls === Stalker) { s.scale *= 1.7; s.swipeRange *= 1.5; } else if (s.cls === Bird) s.scale *= 1.6; else if (s.r) { s.r *= 1.4; s.spacing *= 1.4; if (s.reach) s.reach *= 1.3; } }
 export function spawnEnemy(stage, name, x, y, o = {}) { const spec = ROSTER[name]; if (!spec) return null; const e = new spec.cls(stage, { ...spec, name }, x, y, o); return e; }
 export { Stalker, Bird, Chain, Snake, Critter, Flyer, art };

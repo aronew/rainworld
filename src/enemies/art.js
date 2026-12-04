@@ -8,7 +8,15 @@ const EYE = [255, 226, 120], BLK = [12, 10, 14], WHT = [236, 232, 220];
 const TAU = Math.PI * 2;
 
 // ---------- frame strips: { canvas, fw, fh, n, anims: {name: [frames], ...} } ----------
-function sheet(fw, fh, n, draw, anims) { const fr = []; for (let i = 0; i < n; i++) { const P = new Pix(fw, fh); draw(P, i); fr.push(P.outline()); } return { canvas: strip(fr), fw, fh, n, anims }; }
+// Small animals are authored on a small grid and painted ZOOM times larger at full pixel density (shapes are re-rasterised, not stretched).
+export const ZOOM = 1.6;
+class Zoomed { constructor(P, z) { this.P = P; this.z = z; this.o = (z - 1) / 2; this.th = Math.max(1, Math.round(z * 0.8)); }
+  set(x, y, c) { const z = this.z, n = Math.ceil(z - 0.01); this.P.rect(Math.floor(Math.floor(x) * z), Math.floor(Math.floor(y) * z), n, n, c); }
+  line(x0, y0, x1, y1, c, th = 1) { const z = this.z, o = this.o; this.P.line(x0 * z + o, y0 * z + o, x1 * z + o, y1 * z + o, c, Math.max(this.th, Math.round(th * z))); }
+  tri(ax, ay, bx, by, cx, cy, c) { const z = this.z, o = this.o; this.P.tri(ax * z + o, ay * z + o, bx * z + o, by * z + o, cx * z + o, cy * z + o, c); }
+  ell(cx, cy, rx, ry, R, o) { const z = this.z; this.P.ell(Math.round(cx * z + this.o), Math.round(cy * z + this.o), rx * z, ry * z, R, o); }
+  limb(x0, y0, x1, y1, w0, w1, R) { const z = this.z, o = this.o; this.P.limb(x0 * z + o, y0 * z + o, x1 * z + o, y1 * z + o, w0 * z, w1 * z, R); } }
+function sheet(fw, fh, n, draw, anims) { const z = ZOOM, W = Math.ceil(fw * z) + 2, H = Math.ceil(fh * z), fr = []; for (let i = 0; i < n; i++) { const P = new Pix(W, H); draw(new Zoomed(P, z), i); fr.push(P.outline()); } return { canvas: strip(fr), fw: W, fh: H, n, anims }; }
 function legs(P, pts, ph, len, c, spread = 2) { pts.forEach(([x, y], i) => { const a = ph * TAU + i * 2.1, fx = x + Math.sin(a) * spread, lift = Math.max(0, Math.cos(a)) * 1.5; const kx = x + (i % 2 ? 1 : -1); P.line(x, y, kx, y + len * 0.5, c); P.line(kx, y + len * 0.5, fx, y + len - lift, c); }); }
 
 export const CRITTERS = {

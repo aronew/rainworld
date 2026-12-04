@@ -21,7 +21,7 @@ export async function loadAssets() {
   const A = { rat: {}, slash: {}, manifest: null };
   A.manifest = await (await fetch('assets/rat/manifest.json')).json();
   const jobs = [];
-  for (const [name, def] of Object.entries(A.manifest.anims)) jobs.push(Sheet.load('assets/rat/' + def.sheet, 128, 96, def.frames).then(s => { A.rat[name] = s; }));
+  for (const [name, def] of Object.entries(A.manifest.anims)) jobs.push(Sheet.load('assets/rat/' + def.sheet, A.manifest.frame[0], A.manifest.frame[1], def.frames).then(s => { A.rat[name] = s; }));
   for (const p of PALETTES) { A.slash[p] = {}; for (const [name, n] of Object.entries(SLASH)) jobs.push(Sheet.load(`assets/fx/slash/${p}/Rat_${name}_FX_FX_384x192_${n}f.png`, 384, 192, n).then(s => { A.slash[p][name] = s; }).catch(() => {})); }
   await Promise.all(jobs); return A;
 }

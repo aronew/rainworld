@@ -12,10 +12,10 @@ export function parseSheetName(url) { const m = /_(\d+)x(\d+)_(\d+)f\.png$/.exec
 export async function loadSheet(url) { const p = parseSheetName(url); return Sheet.load(url, p.fw, p.fh, p.frames); }
 
 export class AnimSprite {
-  constructor(order) { this.mesh = quad(null, 128, 96, order); this.sheet = null; this.views = new Map(); this.frame = 0; this.t = 0; this.name = ''; this.done = false; this.def = null; this.speed = 1; }
+  constructor(order) { this.mesh = quad(null, 128, 96, order); this.sheet = null; this.views = new Map(); this.frame = 0; this.t = 0; this.name = ''; this.done = false; this.def = null; this.speed = 1; this.k = 1; }
   set(name, def, sheet, restart = false) {
     if (this.name === name && !restart) return; this.name = name; this.def = def; this.sheet = sheet; this.frame = 0; this.t = 0; this.done = false;
-    let v = this.views.get(name); if (!v) { v = sheet.view(); this.views.set(name, v); } if (!this.mesh.material.map) this.mesh.material.needsUpdate = true; this.mesh.material.map = v; this.mesh.scale.set(sheet.fw / TILE, sheet.fh / TILE, 1); this._uv();
+    let v = this.views.get(name); if (!v) { v = sheet.view(); this.views.set(name, v); } if (!this.mesh.material.map) this.mesh.material.needsUpdate = true; this.mesh.material.map = v; this.mesh.scale.set(sheet.fw / TILE * this.k, sheet.fh / TILE * this.k, 1); this._uv();
   }
   _uv() { const v = this.mesh.material.map; if (v) v.offset.x = this.frame / this.sheet.frames; }
   update(dt) { if (!this.def || this.done) return; this.t += dt * 1000 * this.speed; let guard = 0;

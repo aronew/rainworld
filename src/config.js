@@ -9,14 +9,14 @@ export const CHUNK = 16;                                // terrain art is painte
 export const MOVE = {
   gravity: 60, maxFall: 30,
   walk: 6.0, run: 8.25, groundAccel: 90, airAccel: 60, friction: 80,
-  jumpSpeed: 18.6, jumpHold: 0.16, coyote: 0.1, buffer: 0.12,
-  doubleJumpSpeed: 20.4, doubleJumpHold: 0.08,
+  jumpSpeed: 23.0, jumpGravity: 49, hangSpeed: 2.2, hangGravity: 0.7, coyote: 0.1, buffer: 0.12,
+  doubleJumpSpeed: 22.1,
   dashSpeed: 28, dashTime: 0.1, dashCooldown: 0.425,
-  wallSlideSpeed: 5.5, wallKickX: 9.5, wallKickY: 17.5, wallLock: 0.16,
+  wallSlideSpeed: 5.5, wallKickX: 9.5, wallKickY: 20.5, wallLock: 0.16,
   climbSpeed: 5.2, climbLeapY: 15.6, climbLeapX: 6.5,
   swimSpeed: 4.6, swimHopY: 16.4, wadeSlow: 0.85,
   grappleRange: 13, grappleSpeed: 34, grappleFlingX: 14, grappleFlingY: 13,
   pogo: 13, invuln: 1.0,
 };
-export const RAT = { hw: 0.36, h: 0.78 };               // collider half width and height
+export const RAT = { hw: 0.42, h: 1.1, k: 1.5 };   // k: how much larger the rat is drawn than its original 128x96 cell               // collider half width and height
 export const NEEDLE = [5, 9, 13, 17, 21];               // melee damage by upgrade level
