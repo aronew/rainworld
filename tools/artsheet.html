@@ -1,0 +1,15 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<script type="importmap">{ "imports": { "three": "/vendor/three.module.min.js" } }</script>
+<style>body{margin:0;background:#2a3438;font:11px ui-monospace,monospace;color:#cfd8dc} .it{display:inline-block;margin:6px;vertical-align:top} canvas{image-rendering:pixelated;display:block}</style>
+</head><body>
+<script type="module">
+// Art preview: /tools/artsheet.html?sheet=<name>&scale=4  -> renders the canvases returned by tools/artsheets.js at integer zoom
+const q = new URLSearchParams(location.search), s = +(q.get('scale') || 4), bg = q.get('bg') || '#6f7d7a';
+try {
+  const mod = await import('/tools/artsheets.js?' + Date.now());
+  const items = await mod.SHEETS[q.get('sheet')](q);
+  for (const it of items) { const src = it.canvas, d = document.createElement('div'); d.className = 'it'; const c = document.createElement('canvas'); c.width = src.width * s; c.height = src.height * s; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.fillStyle = it.bg || bg; g.fillRect(0, 0, c.width, c.height); g.drawImage(src, 0, 0, c.width, c.height); d.append(c); if (it.label) d.append(it.label); document.body.append(d); }
+} catch (e) { document.body.append('ERROR ' + e.message + ' ' + e.stack); console.error(e.message + ' ' + e.stack); }
+window.__done = true;
+</script></body></html>

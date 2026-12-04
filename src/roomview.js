@@ -18,7 +18,7 @@ export class RoomView {
     this.chunks = new Map(); this.nx = Math.ceil(room.w / CHUNK); this.ny = Math.ceil((room.h + 1) / CHUNK);
     this.backdrop = new Backdrop(this.group, room, this.B, room.zone);
     this.pools = room.pools.map(p => new Pool(this.group, p, this.B, ORDER.WATER)); this.waterMats = this.pools.map(p => p.mat);
-    const dark = room.data.dark; this.R.ambient.set(dark ? this.B.ambientDark : this.B.ambient); this.R.setGrade(this.B.grade);
+    const dark = room.data.dark && room.data.role !== 'boss'; this.dark = !!dark; this.R.ambient.set(dark ? this.B.ambientDark : this.B.ambient); if (dark) this.R.ambient.multiplyScalar(1.45); this.R.setGrade(this.B.grade);
     this.seed = hashStr(room.id); this.t = 0; this.falls = []; this.flicker = [];
     this._dress();
   }

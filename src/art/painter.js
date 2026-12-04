@@ -70,12 +70,15 @@ export class RoomPainter {
     return [c[0] * m, c[1] * m, c[2] * m];
   }
   tile(wx, wy, sd) {
-    const B = this.B, n = fbm(wx / 100 + sd, wy / 70, this.seed + 31, 3);
-    if (n < 0.34) { const c = pal(B.cap, fbm(wx / 30, wy / 30, this.seed + 32, 2)); const m = 0.62 + hash2(wx, wy, 33) * 0.1; return [c[0] * m, c[1] * m, c[2] * m]; } // bare concrete where tiles fell
-    const ix = wx & 7, iy = wy & 7, tx = wx >> 3, ty = wy >> 3; let c = pal(B.plaster, hash2(tx, ty, this.seed + 34)); let m = 0.98 + hash2(tx, ty, 35) * 0.08;
-    if (ix === 0 || iy === 0) { m *= 0.6; } else if (ix === 1 || iy === 1) m *= 1.06;
-    const grime = fbm(wx / 60, wy / 40, this.seed + 36, 3); m *= 1 - Math.max(0, grime - 0.45) * 0.9; if (hash2(tx, ty, 37) < 0.05) m *= 0.75;
-    c = mix3(c, hex(B.moss[1]), Math.max(0, grime - 0.62) * 0.9);
+    // glazed station tile: calm fields, a teal dado stripe every dozen courses, bare screed where sheets of it have let go
+    const B = this.B, n = fbm(wx / 130 + sd, wy / 90, this.seed + 31, 3), edge = n - 0.33;
+    if (edge < 0) { const c = pal(B.cap, fbm(wx / 30, wy / 30, this.seed + 32, 2)); let m = 0.74 + hash2(wx, wy, 33) * 0.08; if (edge > -0.012) m *= 0.7; const tr = fbm(wx / 7, wy / 60, this.seed + 38, 2); if (tr > 0.66) m *= 0.84; return [c[0] * m, c[1] * m, c[2] * m]; }
+    const ix = wx & 7, iy = wy & 7, tx = wx >> 3, ty = wy >> 3; let c = pal(B.plaster, fbm(tx / 9, ty / 7, this.seed + 34, 2) * 0.7 + hash2(tx, ty, this.seed + 34) * 0.3); let m = 1.0 + hash2(tx, ty, 35) * 0.04;
+    const band = ((ty % 12) + 12) % 12; if (band === 3) c = mix3(c, [58, 132, 128], 0.62); else if (band === 2 || band === 4) c = mix3(c, [58, 132, 128], 0.1);
+    const chip = hash2(tx, ty, 37); if (chip < 0.035) { m *= 0.72; } else if (chip > 0.975) m *= 1.07;
+    if (ix === 0 || iy === 0) m *= 0.74; else if (ix === 1 || iy === 1) m *= 1.07; else if (ix === 7 && iy === 7) m *= 0.92;
+    const grime = fbm(wx / 70, wy / 44, this.seed + 36, 3); m *= 1 - Math.max(0, grime - 0.5) * 0.8; const run = fbm(wx / 6, wy / 110, this.seed + 39, 2); if (run > 0.68) m *= 1 - (run - 0.68) * 1.1;
+    c = mix3(c, hex(B.moss[1]), Math.max(0, grime - 0.66) * 0.8);
     return [c[0] * m, c[1] * m, c[2] * m];
   }
   lath(wx, wy, sd) {
