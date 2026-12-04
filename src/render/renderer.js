@@ -26,7 +26,7 @@ export class Renderer {
     this.mComp = sm(`uniform sampler2D tScene, tLight, tGlow; uniform float uDark; varying vec2 vUv;
       float B2(vec2 a){ a = floor(a); return fract(a.x / 2.0 + a.y * a.y * 0.75); } float B4(vec2 a){ return B2(0.5 * a) * 0.25 + B2(a); }
       void main(){ vec3 s = texture2D(tScene, vUv).rgb; vec3 l = texture2D(tLight, vUv).rgb; vec3 g = texture2D(tGlow, vUv).rgb;
-        vec3 L = l * 1.7; L = min(L, vec3(1.0)) + max(L - 1.0, vec3(0.0)) * 0.42; vec3 c = s * L + g; gl_FragColor = vec4(c, 1.0); }`, { tScene: { value: null }, tLight: { value: null }, tGlow: { value: null }, uDark: { value: 0 } });
+        vec3 L = l * 1.7; L = min(L, vec3(1.0)) + max(L - 1.0, vec3(0.0)) * 0.3; vec3 c = s * L + g; gl_FragColor = vec4(c, 1.0); }`, { tScene: { value: null }, tLight: { value: null }, tGlow: { value: null }, uDark: { value: 0 } });
     this.mBright = sm(`uniform sampler2D t, tGlow; varying vec2 vUv; void main(){ vec3 c = texture2D(t, vUv).rgb; float l = max(c.r, max(c.g, c.b)); vec3 b = c * smoothstep(0.62, 1.0, l); gl_FragColor = vec4(b + texture2D(tGlow, vUv).rgb * 0.9, 1.0); }`, { t: { value: null }, tGlow: { value: null } });
     this.mBlur = sm(`uniform sampler2D t; uniform vec2 d; varying vec2 vUv; void main(){ vec3 c = texture2D(t, vUv).rgb * 0.227; c += (texture2D(t, vUv + d * 1.385).rgb + texture2D(t, vUv - d * 1.385).rgb) * 0.316; c += (texture2D(t, vUv + d * 3.231).rgb + texture2D(t, vUv - d * 3.231).rgb) * 0.0703; gl_FragColor = vec4(c, 1.0); }`, { t: { value: null }, d: { value: new THREE.Vector2() } });
     this.mFinal = sm(`uniform sampler2D t, tB1, tB2; uniform vec2 uRes, uOut; uniform float uTime, uSat, uContrast, uFlash, uFade; uniform vec3 uLift, uGain, uFlashColor;

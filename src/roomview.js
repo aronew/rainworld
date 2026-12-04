@@ -15,7 +15,7 @@ export const ORDER = { BACK: 10, BACKPROP: 12, MAIN: 14, PROP: 16, ENEMY: 20, PL
 
 export class RoomView {
   constructor(game, room) {
-    this.game = game; this.room = room; this.R = game.renderer; this.B = BIOMES[room.zone]; this.decor = planDecor(room, this.B); this.painter = new TilePainter(room, this.B, KITS[room.zone]);
+    this.game = game; this.room = room; this.R = game.renderer; this.B = BIOMES[room.zone]; this.decor = planDecor(room, this.B); this.painter = new TilePainter(room, this.B, KITS[room.zone], this.decor);
     this.group = new THREE.Group(); this.R.world.add(this.group); this.lightGroup = new THREE.Group(); this.R.lights.add(this.lightGroup); this.glowGroup = new THREE.Group(); this.R.glow.add(this.glowGroup);
     this.chunks = new Map(); this.nx = Math.ceil(room.w / CHUNK); this.ny = Math.ceil((room.h + 1) / CHUNK);
     this.backdrop = new Backdrop(this.group, room, this.B, room.zone); this.rain = new Rain(game, this.group, room, this.B);
@@ -37,7 +37,7 @@ export class RoomView {
     for (const r of D.rails) tintBack(this.sprite(P.rail((r.x1 - r.x0) * TILE), r.x0, r.y, ORDER.BACKPROP + 1, 0, 0));
     for (const r of D.rubble) this.sprite(P.rubble(B, r.s), r.x, r.y, ORDER.PROP, r.flip ? 1 : 0, 0, { flip: r.flip });
     const lampC = P.lamp(B); for (const l of D.lamps) { this.sprite(lampC, l.x, l.y, ORDER.BACKPROP + 2, 0.5, 0.4); const by = l.y - 0.25; this.light(l.x, by - 0.4, B.lamp, 8.5, 0.22, 0.05); this.light(l.x, by, B.lamp, 3.0, 0.2, 0.08); this.glowDot(l.x, by, B.lamp, 0.55, 0.9); this.glowDot(l.x, by, B.lamp, 3.2, 0.22); }
-    for (const g of D.grates) { this.sprite(P.grate(g.w * TILE), g.x, g.y - 0.02, ORDER.MAIN + 1, 0, 1); const len = Math.min(g.drop + 2, 16), slant = ((hash2(g.x, g.y, sd) - 0.5) * 5) * TILE;
+    for (const g of D.grates) { this.sprite(P.grate(g.w * TILE), g.x, g.y - 0.02, ORDER.MAIN + 1, 0, 1).material.color.set(B.fog).multiplyScalar(1.6); const len = Math.min(g.drop + 2, 16), slant = ((hash2(g.x, g.y, sd) - 0.5) * 5) * TILE;
       const sm = this.sprite(P.shaft(g.w * TILE, len * TILE, slant), g.x + g.w / 2 + slant / TILE / 2, g.y, 0, 0.5, 1, { additive: true, parent: this.glowGroup }); sm.material.color.set(B.fog).multiplyScalar(0.55); sm.material.opacity = 0.5; this.light(g.x + g.w / 2 + slant / TILE * 0.4, g.y - len * 0.45, B.fog, Math.max(4, len * 0.55), 0.16); }
     const fallTex = canvasTexture(P.fallStrip(B, 14)); fallTex.wrapT = THREE.RepeatWrapping;
     for (const d of D.drains) { this.sprite(P.drain(B, sd + d.x), d.x, d.y, ORDER.BACKPROP + 1, 0.5, 0.5); const pool = this.pools.find(p => p.p === d.pool); const y0 = d.pool.top + 0.8, y1 = d.y - 0.55, h = (y1 - y0) * TILE; if (h < 8) continue;

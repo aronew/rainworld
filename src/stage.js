@@ -39,9 +39,9 @@ export class Stage {
   // ---------- room set-up ----------
   build() { const room = this.room, g = this.game, s = g.save, sd = hashStr(room.id); const R = rng(sd ^ 0x51ed); this.arena = null; this.bossE = null; this.hud.boss = null; this.hud.prompt = null; this.hinted = new Set();
     // spikes
-    for (let y = 0; y < room.h; y++) for (let x = 0; x < room.w; x++) if (room.grid[y * room.w + x] === SPIKE) { const dn = room.baseSolid(x, y - 1), up = room.baseSolid(x, y + 1), lf = room.baseSolid(x - 1, y), rt = room.baseSolid(x + 1, y); const m = this.spr(O.spikes((x * 7 + y * 3) | 0), x + 0.5, y + 0.5, ORDER.PROP, 0.5, 0.5); m.rotation.z = dn ? 0 : up ? Math.PI : lf ? -Math.PI / 2 : rt ? Math.PI / 2 : 0; }
+    for (let y = 0; y < room.h; y++) for (let x = 0; x < room.w; x++) if (room.grid[y * room.w + x] === SPIKE) { const dn = room.baseSolid(x, y - 1), up = room.baseSolid(x, y + 1), lf = room.baseSolid(x - 1, y), rt = room.baseSolid(x + 1, y); const m = this.spr(O.spikes((x * 7 + y * 3) | 0), x + 0.5, y + 0.5, ORDER.PROP, 0.5, 0.5); m.material.color.setRGB(0.36, 0.34, 0.37); m.rotation.z = dn ? 0 : up ? Math.PI : lf ? -Math.PI / 2 : rt ? Math.PI / 2 : 0; }
     // seals, breakable walls, lever gates
-    for (const grp of room.groups) { grp.sprites = []; if (grp.open) continue; const art = grp.type === SEAL ? O.shutter() : grp.type === BREAK ? O.planks() : O.bars(); for (const k of grp.cells) { const x = k % room.w, y = (k / room.w) | 0; const sp = this.spr(art, x, y, ORDER.MAIN + 2, 0, 0); sp.material.color.setRGB(0.4, 0.38, 0.4); grp.sprites.push(sp); }
+    for (const grp of room.groups) { grp.sprites = []; if (grp.open) continue; const art = grp.type === SEAL ? O.shutter() : grp.type === BREAK ? O.planks() : O.bars(); for (const k of grp.cells) { const x = k % room.w, y = (k / room.w) | 0; const sp = this.spr(art, x, y, ORDER.MAIN + 2, 0, 0); sp.material.color.setRGB(0.27, 0.25, 0.27); grp.sprites.push(sp); }
       if (grp.type === SEAL && grp.need && grp.need.length) { const ab = grp.need.find(n => !n.startsWith('token')); if (ab) { const e = this.spr(O.emblem(ab), grp.cx, grp.cy, ORDER.MAIN + 3, 0.5, 0.5, { w: 28, h: 28 }); grp.sprites.push(e); grp.glow = this.light(grp.cx, grp.cy, 0xffe0a0, 1.6, 0.35, true); } } }
     // anchors
     for (const a of room.anchors) { this.spr(O.ring(), a.x, a.y + 0.45, ORDER.PROP, 0.5, 1); }
