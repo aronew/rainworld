@@ -14,7 +14,7 @@ export const MOVE = {
   dashSpeed: 28, dashTime: 0.1, dashCooldown: 0.425,
   wallSlideSpeed: 5.5, wallKickX: 9.5, wallKickY: 20.5, wallLock: 0.16,
   climbSpeed: 5.2, climbLeapY: 15.6, climbLeapX: 6.5,
-  swimSpeed: 4.6, swimHopY: 16.4, wadeSlow: 0.85,
+  swimSpeed: 4.6, swimHopY: 24.5, swimHopMin: 15, wadeSlow: 0.85,
   grappleRange: 13, grappleSpeed: 34, grappleFlingX: 14, grappleFlingY: 13,
   pogo: 13, invuln: 1.0,
 };

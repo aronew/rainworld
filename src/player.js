@@ -24,13 +24,18 @@ export class Player {
     this.rope = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineBasicMaterial({ color: 0xd8cfae })); this.rope.renderOrder = ORDER.PLAYER - 1; this.rope.frustumCulled = false; this.rope.visible = false; game.renderer.world.add(this.rope);
     this.reset(0, 0, 1);
   }
-  reset(x, y, face) { Object.assign(this, { pop: null, x, y, vx: 0, vy: 0, face, mode: 'normal', grounded: false, tCoyote: 0, tBuffer: 0, tHold: 0, usedDJ: false, airDashed: false, tDashCd: 0, tDash: 0, sprint: false, tWallLock: 0, wall: 0, tWallGrace: 0,
+  reset(x, y, face) { Object.assign(this, { pop: null, tMantle: 0, tWet: 0, x, y, vx: 0, vy: 0, face, mode: 'normal', grounded: false, tCoyote: 0, tBuffer: 0, tHold: 0, usedDJ: false, airDashed: false, tDashCd: 0, tDash: 0, sprint: false, tWallLock: 0, wall: 0, tWallGrace: 0,
     atk: null, combo: 0, tCombo: 0, tAtkHeld: 0, tInv: 0, tNoClimb: 0, climb: null, swimT: 0, wasInWater: false, landT: 0, fallPeak: 0, anim: '', tAir: 0, grap: null, crouch: false, tHurt: 0, dead: false, lock: 0, shoot: null, cast: null, focus: 0, safe: { x, y }, tSafe: 0, stride: 0 }); }
   has(a) { return this.game.save.abilities.has(a); }
   get palette() { return PALETTES[Math.min(PALETTES.length - 1, this.game.save.needle || 0)]; }
   get cx() { return this.x; } get cy() { return this.y + HH / 2; }
 
   // ---------- collision ----------
+  // A ledge whose top is only just above the feet is clambered onto rather than bounced off; a wet rat reaches further, so banks let it out of the water.
+  _mantle(dir, reach) { const r = this.game.room, cx = Math.floor(this.x + dir * (HW + 0.12));
+    for (let top = Math.floor(this.y) + 1; top <= this.y + reach; top++) { if (!r.solid(cx, top - 1) || r.solid(cx, top) || r.cell(cx, top) === SPIKE || r.cell(cx, top - 1) === SPIKE) continue; const nx = (dir > 0 ? cx : cx + 1) + dir * (HW + 0.04), ny = top + EPS;
+      if (this.blocked(nx, ny) || this.blocked(this.x, Math.max(this.y, top - 0.12))) continue; this.mx = this.x - nx; this.my = this.y - ny; this.tMantle = 0.12; this.x = nx; this.y = ny; this.vx = dir * 1.5; this.vy = 0; this.tHold = 0; this.hopMin = 0; this.mode = 'normal'; this.grounded = true; this.usedDJ = false; this.airDashed = false; this.face = dir; this.landT = 0; this.game.audio.play('land', { vol: 0.3 }); return true; }
+    return false; }
   blocked(x, y) { const r = this.game.room; for (let cy = Math.floor(y + 0.02); cy <= Math.floor(y + HH - 0.02); cy++) for (let cx = Math.floor(x - HW + 0.02); cx <= Math.floor(x + HW - 0.02); cx++) if (r.solid(cx, cy)) return true; return false; }
   moveX(dx) { const r = this.game.room; let nx = this.x + dx; this.wall = 0; const y0 = Math.floor(this.y + 0.02), y1 = Math.floor(this.y + HH - 0.02);
     if (dx > 0) { const cx = Math.floor(nx + HW); for (let cy = y0; cy <= y1; cy++) if (r.solid(cx, cy)) { nx = cx - HW - EPS; this.wall = 1; this.wallCell = [cx, cy]; break; } }
@@ -56,7 +61,7 @@ export class Player {
       if ((this.grounded && q.t > 0.1) || q.t > 2.2 || this.mode !== 'normal' || (this.vy < 0 && this.y < lip.y - 1)) this.pop = null; else { ax = this.y > lip.y + 0.02 ? q.side : 0; ay = 0; this.tBuffer = 0; if (!ax) this.vx = 0; } }
     // water
     const surf = room.surfaceAbove(this.x, this.y + 0.25), sub = surf === null ? 0 : surf - this.y, depth = surf === null ? 0 : room.waterDepthAt(this.x, this.y + 0.25) + (surf - Math.floor(surf)) - 1;
-    const inWater = sub > 0.12; if (inWater !== this.wasInWater) { const pool = g.view.poolAt(this.x, this.y); if (pool && Math.abs(this.vy) > 3) { pool.splash(this.x, clamp(this.vy * 0.09, -1.6, 1.6), 0.7); g.fx.spawn(inWater ? FX.splashIn : FX.splashOut, this.x, pool.top + 0.72, { ms: 55 }); g.audio.play(inWater ? 'splash' : 'splashOut', { vol: clamp(Math.abs(this.vy) / 20, 0.2, 1) }); } this.wasInWater = inWater; }
+    const inWater = sub > 0.12; this.tMantle -= dt; if (inWater || this.mode === 'swim') this.tWet = 0.8; else this.tWet -= dt; if (inWater !== this.wasInWater) { const pool = g.view.poolAt(this.x, this.y); if (pool && Math.abs(this.vy) > 3) { pool.splash(this.x, clamp(this.vy * 0.09, -1.6, 1.6), 0.7); g.fx.spawn(inWater ? FX.splashIn : FX.splashOut, this.x, pool.top + 0.72, { ms: 55 }); g.audio.play(inWater ? 'splash' : 'splashOut', { vol: clamp(Math.abs(this.vy) / 20, 0.2, 1) }); } this.wasInWater = inWater; }
     if (this.mode === 'hurt') { this.tHurt -= dt; if (this.tHurt <= 0) this.mode = 'normal'; }
     if (this.mode === 'normal' && sub > 0.72 * K && surf !== null && !this.blocked(this.x, this.y) && (room.inWater(this.x, this.y - 0.3) || this.vy < 0 && sub > 0.9 * K)) { this.mode = 'swim'; this.atk = null; this.sprint = false; this.vy *= 0.35; this.swimDive = this.vy < -6 ? 0.25 : 0; }
 
@@ -89,12 +94,13 @@ export class Player {
     else if (canJump && this.tBuffer > 0 && !this.grounded && this.has('walljump') && (this.wallSlide || this.tWallGrace > 0)) { const d = this.wallDir; this.vx = -d * M.wallKickX; this.vy = M.wallKickY; this.face = -d; this.tWallLock = M.wallLock; this.tHold = 1; this.tBuffer = 0; this.tWallGrace = 0; this.usedDJ = false; this.airDashed = false; g.fx.spawn(FX.dustJump, this.x + d * 0.3, this.y + 0.4, { rot: d > 0 ? Math.PI / 2 : -Math.PI / 2 }); g.audio.play('jump', { rate: 1.15 }); this.djAnim = false; }
     else if (canJump && this.tBuffer > 0 && !this.grounded && this.has('doublejump') && !this.usedDJ) { this.vy = M.doubleJumpSpeed; this.tHold = 1; this.usedDJ = true; this.tBuffer = 0; this.djAnim = true; this.spr.set('DoubleJump', this.man.anims.DoubleJump, this.A.rat.DoubleJump, true); g.fx.spawn(FX.ring(this.palette), this.x, this.y + 0.1, { ms: 45, scale: 1.4 }); g.audio.play('djump'); }
     // one arc under gravity all the way: holding jump lightens the rise, letting go cuts it short, and the top of the arc hangs a moment
-    { let grav = M.gravity; if (this.tHold > 0) { if (this.vy <= 0) this.tHold = 0; else if (I.down('jump') && !locked) grav = M.jumpGravity; else { this.tHold = 0; this.vy *= 0.45; } }
+    { let grav = M.gravity; if (this.tHold > 0) { if (this.vy <= 0) this.tHold = 0; else if (I.down('jump') && !locked) grav = M.jumpGravity; else { this.tHold = 0; this.vy = Math.max(this.vy * 0.45, Math.min(this.vy, this.hopMin || 0)); } if (!this.tHold) this.hopMin = 0; }
       if (!this.grounded && Math.abs(this.vy) < M.hangSpeed) grav *= M.hangGravity; this.vy -= grav * dt; }
     // wall slide
     this.wallSlide = false; if (this.has('walljump') && !this.grounded && this.vy < 0 && !hurt) { for (const d of [1, -1]) { const w = this.touchingWall(d); if (w && (ax === d) && room.slideable(w[0], w[1], -d)) { this.wallSlide = true; this.wallDir = d; this.tWallGrace = 0.12; this.vy = Math.max(this.vy, -M.wallSlideSpeed); this.face = -d; this.usedDJ = false; this.airDashed = false; } } }
     if (this.vy < -M.maxFall) this.vy = -M.maxFall; if (inWater && !this.grounded) { this.vy = Math.max(this.vy, -9); }
-    const wasG = this.grounded, vy0 = this.vy; this.moveX(this.vx * dt); const landed = this.moveY(this.vy * dt);
+    const wasG = this.grounded, vy0 = this.vy; this.moveX(this.vx * dt); let landed = this.moveY(this.vy * dt);
+    if (!landed && !this.grounded && this.wall && ax === this.wall && this.vy < 7 && !hurt && !this.atk && this._mantle(this.wall, this.tWet > 0 ? 1.05 : 0.62)) landed = true;
     if (landed) { if (!wasG) { this.landT = 0.11; if (vy0 < -9) { g.fx.spawn(FX.dustLand, this.x, this.y + 0.25); g.audio.play('land', { vol: clamp(-vy0 / 30, 0.25, 1) }); if (vy0 < -26) g.renderer.shake = Math.max(g.renderer.shake, 0.18); } } this.grounded = true; this.vy = 0; this.usedDJ = false; this.airDashed = false; this.tCoyote = M.coyote; this.djAnim = false; }
     else { if (wasG && this.vy <= 0) this.tCoyote = M.coyote; this.grounded = false; }
     if (this.grounded) { this.crouch = ay < 0 && ax === 0 && !busy; this.tAir = 0; } else { this.tAir += dt; this.crouch = false; }
@@ -115,8 +121,9 @@ export class Player {
     this.vx = approach(this.vx, ax * M.swimSpeed, 26 * dt); if (ax) this.face = ax;
     if (diving) this.vy = approach(this.vy, ay < 0 ? -M.swimSpeed : this.vy * 0.9, 30 * dt); else if (ay > 0 && this.under) this.vy = approach(this.vy, M.swimSpeed * 1.2, 34 * dt);
     else { const d = floatY - this.y; this.vy += (d * 46 - this.vy * 7) * dt; if (this.under) this.vy = Math.max(this.vy, Math.min(4.2, d * 5)); }
-    if (this.tBuffer > 0 && this.y > floatY - 0.55 * K) { this.tBuffer = 0; this.mode = 'normal'; this.vy = M.swimHopY; this.tHold = 0; this.djAnim = false; this.exitT = 0.3; const pool = g.view.poolAt(this.x, this.y); if (pool) { pool.splash(this.x, 1.3, 0.7); g.fx.spawn(FX.splashOut, this.x, pool.top + 0.72, { ms: 55 }); } g.audio.play('splashOut'); return; }
-    this.moveX(this.vx * dt); const landed = this.moveY(this.vy * dt); if (landed && sub < 1.25 * K) { this.mode = 'normal'; this.grounded = true; this.vy = 0; } else if (landed) this.vy = 0;
+    if (this.tBuffer > 0 && this.y > floatY - 0.55 * K) { this.tBuffer = 0; this.mode = 'normal'; this.vy = M.swimHopY; this.tHold = 1; this.hopMin = M.swimHopMin;   /* a held jump leaves the water as high as a jump off the bank would go, so no pool is a trap */ this.djAnim = false; this.exitT = 0.3; const pool = g.view.poolAt(this.x, this.y); if (pool) { pool.splash(this.x, 1.3, 0.7); g.fx.spawn(FX.splashOut, this.x, pool.top + 0.72, { ms: 55 }); } g.audio.play('splashOut'); return; }
+    this.moveX(this.vx * dt); if (this.wall && ax === this.wall && !this.under && this._mantle(this.wall, 1.3)) { const pool = g.view.poolAt(this.x - ax, this.y - 0.5); if (pool) pool.splash(this.x - ax * 0.6, 0.8, 0.6); g.audio.play('splashOut', { vol: 0.5 }); return; }
+    const landed = this.moveY(this.vy * dt); if (landed && sub < 1.25 * K) { this.mode = 'normal'; this.grounded = true; this.vy = 0; } else if (landed) this.vy = 0;
     if (this.y > floatY) { this.y = Math.min(this.y, floatY + 0.08); }
     this.swimT += dt * (Math.abs(this.vx) + 1); if (this.swimT > 2.4) { this.swimT = 0; const pool = g.view.poolAt(this.x, this.y); if (pool && !this.under) pool.splash(this.x - this.face * 0.5, 0.35, 0.5); } }
   _dash(dt) { const g = this.game; this.tDash -= dt; this.vx = this.face * M.dashSpeed; this.vy = 0; this.moveX(this.vx * dt); if (this.tDash <= 0 || this.wall) { this.mode = 'normal'; this.vx = this.face * M.run; this.tDashCd = M.dashCooldown; this.sprint = g.input.down('dash'); } }
@@ -192,7 +199,7 @@ export class Player {
     // footfalls
     const fi = S.frame; if (fi !== this.lastFoot && (S.name === 'Run' ? (fi === 2 || fi === 7) : (fi === 2 || fi === 8))) { this.game.audio.play(inWater ? 'wade' : 'step', { vol: S.name === 'Run' ? 0.5 : 0.32, rate: 0.9 + Math.random() * 0.25 }); if (inWater) { const pool = this.game.view.poolAt(this.x, this.y); if (pool) pool.splash(this.x, -0.5, 0.4); } } this.lastFoot = fi;
   }
-  _place() { const m = this.spr.mesh, px = Math.round(this.x * TILE) / TILE, py = Math.round(this.y * TILE) / TILE; const f = this.face;
+  _place() { const m = this.spr.mesh, mk = this.tMantle > 0 ? this.tMantle / 0.12 : 0, px = Math.round((this.x + (mk ? this.mx * mk : 0)) * TILE) / TILE, py = Math.round((this.y + (mk ? this.my * mk : 0)) * TILE) / TILE; const f = this.face;
     let oy = (this.man.pivot[1] - this.man.frame[1] / 2) / TILE, ox = 0; if (this.mode === 'swim' && !this.under) { /* sheet waterline sits 20 px above the pivot */ } if (this.mode === 'climb' && this.climb && this.climb.type !== 'hang') ox = 0;
     m.position.set(px + ox, py + oy, 0); m.scale.x = Math.abs(m.scale.x) * f; m.visible = !(this.tInv > 0 && !this.dead && Math.floor(this.tInv * 22) % 2 === 0 && this.mode !== 'hurt');
     const s = this.slash.mesh; if (s.visible) { s.position.set(px + f * 32 * K / TILE, py + 32 * K / TILE, 0); s.scale.x = Math.abs(s.scale.x) * f; }
