@@ -51,8 +51,9 @@ export class Room {
     if (gate.dir === 'left') return { x: 1.2, y: this._floor(1, gate.y), face: 1 };
     if (gate.dir === 'right') return { x: W - 1.2, y: this._floor(W - 2, gate.y), face: -1 };
     if (gate.dir === 'top') return { x: gate.x + 0.5, y: H - 2.2, face: 1, vy: -4 };
-    if (gate.dir === 'bot') { // pop up out of the hole onto the nearest lip
-      for (let d = 0; d < 8; d++) for (const s of [-1, 1]) { const x = gate.x + s * (2 + d); for (let y = 1; y < Math.min(H - 2, 10); y++) if (this.solid(x, y - 1) && !this.solid(x, y) && !this.solid(x, y + 1)) return { x: x + 0.5, y, face: s, pop: true, px: gate.x + 0.5 }; }
+    if (gate.dir === 'bot') { // carried up out of the hole onto a lip: the nearest one on each side, the rat picks by the direction held
+      const lips = {}; let first = 0; for (let d = 0; d < 8; d++) for (const s of [-1, 1]) { if (lips[s]) continue; const x = gate.x + s * (2 + d); for (let y = 1; y < Math.min(H - 2, 12); y++) if (this.solid(x, y - 1) && !this.solid(x, y) && !this.solid(x, y + 1)) { lips[s] = { x: x + 0.5, y, d }; first = first || s; break; } }
+      if (first) return { x: lips[first].x, y: lips[first].y, face: first, pop: true, px: gate.x + 0.5, lips };
       return { x: gate.x + 0.5, y: 2, face: 1, vy: 22 }; }
     return { x: gate.x + 0.5, y: this._floor(gate.x, gate.y), face: 1 };
   }

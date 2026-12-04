@@ -24,7 +24,7 @@ export class Player {
     this.rope = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineBasicMaterial({ color: 0xd8cfae })); this.rope.renderOrder = ORDER.PLAYER - 1; this.rope.frustumCulled = false; this.rope.visible = false; game.renderer.world.add(this.rope);
     this.reset(0, 0, 1);
   }
-  reset(x, y, face) { Object.assign(this, { x, y, vx: 0, vy: 0, face, mode: 'normal', grounded: false, tCoyote: 0, tBuffer: 0, tHold: 0, usedDJ: false, airDashed: false, tDashCd: 0, tDash: 0, sprint: false, tWallLock: 0, wall: 0, tWallGrace: 0,
+  reset(x, y, face) { Object.assign(this, { pop: null, x, y, vx: 0, vy: 0, face, mode: 'normal', grounded: false, tCoyote: 0, tBuffer: 0, tHold: 0, usedDJ: false, airDashed: false, tDashCd: 0, tDash: 0, sprint: false, tWallLock: 0, wall: 0, tWallGrace: 0,
     atk: null, combo: 0, tCombo: 0, tAtkHeld: 0, tInv: 0, tNoClimb: 0, climb: null, swimT: 0, wasInWater: false, landT: 0, fallPeak: 0, anim: '', tAir: 0, grap: null, crouch: false, tHurt: 0, dead: false, lock: 0, shoot: null, cast: null, focus: 0, safe: { x, y }, tSafe: 0, stride: 0 }); }
   has(a) { return this.game.save.abilities.has(a); }
   get palette() { return PALETTES[Math.min(PALETTES.length - 1, this.game.save.needle || 0)]; }
@@ -50,7 +50,10 @@ export class Player {
     const g = this.game, I = g.input, room = g.room; if (this.dead) { this.spr.update(dt); this._place(); return; }
     this.tInv -= dt; this.tGrace = (this.tGrace || 0) - dt; this.tDashCd -= dt; this.tBuffer -= dt; this.tCoyote -= dt; this.tWallLock -= dt; this.tNoClimb -= dt; this.tCombo -= dt; this.tWallGrace -= dt; this.landT -= dt;
     const locked = this.lock > 0; if (locked) this.lock -= dt;
-    const ax = locked ? 0 : I.axisX, ay = locked ? 0 : I.axisY; if (!locked && I.pressed('jump')) this.tBuffer = M.buffer;
+    let ax = locked ? 0 : I.axisX, ay = locked ? 0 : I.axisY; if (!locked && I.pressed('jump')) this.tBuffer = M.buffer;
+    // arriving up through the floor: the rat is carried over onto the lip on the side being held (see Game.enterRoom)
+    if (this.pop) { const q = this.pop; q.t += dt; if (ax && q.lips[ax] && q.need(q.lips[ax]) <= q.apex + 0.01) q.side = ax; const lip = q.lips[q.side];
+      if ((this.grounded && q.t > 0.1) || q.t > 2.2 || this.mode !== 'normal' || (this.vy < 0 && this.y < lip.y - 1)) this.pop = null; else { ax = this.y > lip.y + 0.02 ? q.side : 0; ay = 0; this.tBuffer = 0; if (!ax) this.vx = 0; } }
     // water
     const surf = room.surfaceAbove(this.x, this.y + 0.25), sub = surf === null ? 0 : surf - this.y, depth = surf === null ? 0 : room.waterDepthAt(this.x, this.y + 0.25) + (surf - Math.floor(surf)) - 1;
     const inWater = sub > 0.12; if (inWater !== this.wasInWater) { const pool = g.view.poolAt(this.x, this.y); if (pool && Math.abs(this.vy) > 3) { pool.splash(this.x, clamp(this.vy * 0.09, -1.6, 1.6), 0.7); g.fx.spawn(inWater ? FX.splashIn : FX.splashOut, this.x, pool.top + 0.72, { ms: 55 }); g.audio.play(inWater ? 'splash' : 'splashOut', { vol: clamp(Math.abs(this.vy) / 20, 0.2, 1) }); } this.wasInWater = inWater; }
