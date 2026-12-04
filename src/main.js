@@ -55,7 +55,7 @@ class Game {
   frame(t) { const real = Math.max(0, Math.min(0.05, (t - this.last) / 1000)); this.last = t; this.advance(real); requestAnimationFrame(t => this.frame(t)); }
   advance(real) {
     if (this.hitstop > 0) { this.hitstop -= real; this.input.update(); this._late(0); } else { this.acc += real; let n = 0; while (this.acc >= STEP && n++ < 8) { this.acc -= STEP; this.input.update(); this.step(STEP); } if (n > 8) this.acc = 0; this._late(real); }
-    this.renderer.render(real, this.view.waterMats); this.frames++; }
+    this.input.endFrame(); this.renderer.render(real, this.view.waterMats); this.frames++; }
   step(dt) { this.time += dt; const p = this.player, r = this.room;
     if (this.trans) { this._transStep(dt); if (this.trans && this.trans.phase === 'out') return; }
     if (this.stage.paused(dt)) { this.fx.update(dt); return; }

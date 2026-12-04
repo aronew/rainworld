@@ -54,10 +54,10 @@ export class RoomPainter {
     return [c[0] * m, c[1] * m, c[2] * m];
   }
   concrete(wx, wy, sd) {
-    const B = this.B, n = fbm(wx / 120 + sd, wy / 90, this.seed + 11, 3); if (n < 0.27) return this.brick(wx, wy, sd + 5);
-    const PX = 64, PY = 40, ix = ((wx % PX) + PX) % PX, iy = ((wy % PY) + PY) % PY; let c = palD(B.plaster, fbm(wx / 60, wy / 44, this.seed + 12, 2), wx, wy); let m = 1;
-    if (ix === 0 || iy === 0) m *= 0.72; else if (ix === 1 || iy === 1) m *= 1.06;
-    if ((ix === 10 || ix === 54) && (iy === 9 || iy === 31)) m *= 0.5; if ((ix === 11 || ix === 55) && (iy === 9 || iy === 31)) m *= 0.75; // form-tie holes
+    const B = this.B; const hole = this.patch(wx, wy, sd, 11, 120, 90, 0.235); if (hole) { const c = this.brick(wx, wy, sd + 5); return [c[0] * hole, c[1] * hole, c[2] * hole]; }
+    const PX = 96, PY = 48, prow = Math.floor(wy / PY), ix = (((wx + (prow & 1) * 48 + (sd ? 20 : 0)) % PX) + PX) % PX, iy = (((wy + (sd ? 16 : 0)) % PY) + PY) % PY; let c = palD(B.plaster, fbm(wx / 60, wy / 44, this.seed + 12, 2), wx, wy); let m = 1;
+    const jn = fbm(wx / 150, prow * 3.7, this.seed + 16, 2); if ((ix === 0 || iy === 0) && jn > 0.46) m *= 0.84; else if ((ix === 1 || iy === 1) && jn > 0.46) m *= 1.04;
+    if ((ix === 14 || ix === 82) && (iy === 11 || iy === 37)) m *= 0.55; if ((ix === 15 || ix === 83) && (iy === 11 || iy === 37)) m *= 0.8; // form-tie holes
     const streak = fbm(wx / 9, wy / 140, this.seed + 13, 2); if (streak > 0.62) m *= 1 - (streak - 0.62) * 1.3;
     const sp = hash2(wx, wy, this.seed + 14); if (sp < 0.09) m *= 0.92; else if (sp > 0.95) m *= 1.06;
     const rust = fbm(wx / 30, wy / 60, this.seed + 15, 3); if (rust > 0.68) { const r = hex(B.metal[3]), t = Math.min(0.55, (rust - 0.68) * 3); c = mix3(c, r, t); }
@@ -75,22 +75,22 @@ export class RoomPainter {
   }
   tile(wx, wy, sd) {
     // glazed station tile: calm fields, a teal dado stripe every dozen courses, bare screed where sheets of it have let go
-    const B = this.B, n = fbm(wx / 130 + sd, wy / 90, this.seed + 31, 3), edge = n - 0.22;
-    if (edge < 0) { const c = palD(B.cap, fbm(wx / 30, wy / 30, this.seed + 32, 2), wx, wy); let m = 0.74 + hash2(wx, wy, 33) * 0.08; if (edge > -0.012) m *= 0.7; const tr = fbm(wx / 7, wy / 60, this.seed + 38, 2); if (tr > 0.66) m *= 0.84; return [c[0] * m, c[1] * m, c[2] * m]; }
+    const B = this.B; const hole = this.patch(wx, wy, sd, 31, 130, 90, 0.19, 8, 8);
+    if (hole) { const edge = hole < 1 ? 0 : -1; const c = palD(B.cap, fbm(wx / 30, wy / 30, this.seed + 32, 2), wx, wy); let m = 0.74 + hash2(wx, wy, 33) * 0.08; if (edge > -0.012) m *= 0.7; const tr = fbm(wx / 7, wy / 60, this.seed + 38, 2); if (tr > 0.66) m *= 0.84; return [c[0] * m, c[1] * m, c[2] * m]; }
     const ix = wx & 7, iy = wy & 7, tx = wx >> 3, ty = wy >> 3; let c = palD(B.plaster, fbm(tx / 14, ty / 10, this.seed + 34, 2), tx, ty); let m = 0.97 + hash2(tx, ty, 35) * 0.05;
-    const band = ((ty % 12) + 12) % 12; if (band === 3) { c = mix3(c, [44, 124, 122], 0.8); m *= 0.92; } else if (band === 2 || band === 4) c = mix3(c, [44, 124, 122], 0.12);
-    const chip = hash2(tx, ty, 37); if (chip < 0.035) { m *= 0.72; } else if (chip > 0.975) m *= 1.07;
+    const bandRow = Math.floor((ty + (sd ? 5 : 0)) / 12), band = (((ty + (sd ? 5 : 0)) % 12) + 12) % 12, bandOn = fbm(wx / 260 + sd, bandRow * 7.7, this.seed + 30, 2) > 0.44; if (!bandOn) {} else if (band === 3) { c = mix3(c, [44, 124, 122], 0.8); m *= 0.92; } else if (band === 2 || band === 4) c = mix3(c, [44, 124, 122], 0.12);
+    const chip = hash2(tx, ty, 37), gone = fbm(tx / 5, ty / 4, this.seed + 29, 2); if (gone > 0.7 && chip < 0.55) { m *= 0.7; } else if (chip > 0.985) m *= 1.06;
     if (ix === 0 || iy === 0) m *= 0.74; else if (ix === 1 || iy === 1) m *= 1.07; else if (ix === 7 && iy === 7) m *= 0.92;
-    const grime = fbm(wx / 70, wy / 44, this.seed + 36, 3); m *= 1 - Math.max(0, grime - 0.5) * 0.8; const run = fbm(wx / 6, wy / 110, this.seed + 39, 2); if (run > 0.68) m *= 1 - (run - 0.68) * 1.1;
+    const grime = fbm(wx / 70, wy / 44, this.seed + 36, 3); m *= 1 - Math.floor(Math.max(0, grime - 0.52) * 10) * 0.035; const run = fbm(wx / 6, wy / 110, this.seed + 39, 2); if (run > 0.68) m *= 1 - (run - 0.68) * 1.1;
     c = mix3(c, hex(B.moss[1]), Math.max(0, grime - 0.66) * 0.8);
     return [c[0] * m, c[1] * m, c[2] * m];
   }
   lath(wx, wy, sd) {
     // inside the walls: lime plaster keyed onto split lath, timber studs where it has come away, brick at the party walls
-    const B = this.B, n = fbm(wx / 120 + sd, wy / 90, this.seed + 41, 3); if (n < 0.24) return this.brick(wx, wy, sd + 3); const n2 = fbm(wx / 64 + sd, wy / 46, this.seed + 40, 3), lip = 0.61 - n2;
+    const B = this.B; const hole = this.patch(wx, wy, sd, 41, 120, 90, 0.2); if (hole) { const c = this.brick(wx, wy, sd + 3); return [c[0] * hole, c[1] * hole, c[2] * hole]; } const n2 = fbm((Math.floor(wx / 8) * 8) / 64 + sd, (Math.floor(wy / 7) * 7) / 46, this.seed + 40, 3), lip = 0.655 - n2;
     if (lip > 0) { let c = palD(B.plaster, fbm(wx / 80, wy / 50, this.seed + 42, 2), wx, wy); let m = 1; const sp = hash2(wx, wy, 43); if (sp < 0.06) m *= 0.94; else if (sp > 0.96) m *= 1.04;
       const cr = fbm(wx / 5, wy / 70, this.seed + 44, 2); if (cr > 0.76) m *= 0.78; const st = fbm(wx / 9, wy / 130, this.seed + 48, 2); if (st > 0.64) m *= 1 - (st - 0.64) * 0.9;
-      if (lip < 0.012) m *= 0.72; else if (lip < 0.024) m *= 1.08;                                       // the broken lip of the plaster
+                                            // the broken lip of the plaster
       return [c[0] * m, c[1] * m, c[2] * m]; }
     const sx = ((wx % 112) + 112) % 112; if (sx < 11) { let c = hex(B.cap[1]); let m = sx === 0 ? 0.55 : sx === 1 ? 1.15 : sx === 10 ? 0.6 : 0.78 + vnoise(sx * 1.7, wy / 22, this.seed + 49) * 0.22; if (hash2(sx, wy >> 5, 50) < 0.012) m *= 0.5; return [c[0] * m, c[1] * m, c[2] * m]; }
     const iy = ((wy % 7) + 7) % 7, row = Math.floor(wy / 7); let c = palD(B.cap, hash2(row, Math.floor((wx + row * 37) / 90), this.seed + 45), 0, 0); let m = 0.7 + hash2(row, 0, 46) * 0.12;
@@ -99,11 +99,15 @@ export class RoomPainter {
     return [c[0] * m, c[1] * m, c[2] * m];
   }
   roof(wx, wy, sd) {
-    const B = this.B, n = fbm(wx / 110 + sd, wy / 80, this.seed + 51, 3); if (n < 0.28) return this.brick(wx, wy, sd + 4);
-    let c = palD(B.plaster, fbm(wx / 70, wy / 48, this.seed + 52, 2), wx, wy); let m = 1; const iy = ((wy % 48) + 48) % 48; if (iy === 0) m *= 0.7; else if (iy === 1) m *= 1.08;
+    const B = this.B; const hole = this.patch(wx, wy, sd, 51, 110, 80, 0.225); if (hole) { const c = this.brick(wx, wy, sd + 4); return [c[0] * hole, c[1] * hole, c[2] * hole]; }
+    let c = palD(B.plaster, fbm(wx / 70, wy / 48, this.seed + 52, 2), wx, wy); let m = 1; const rrow = Math.floor((wy + (sd ? 20 : 0)) / 64), iy = (((wy + (sd ? 20 : 0)) % 64) + 64) % 64; if (iy < 2 && fbm(wx / 180 + sd, rrow * 5.3, this.seed + 55, 2) > 0.5) m *= iy === 0 ? 0.82 : 1.05;
     const streak = fbm(wx / 8, wy / 120, this.seed + 53, 2); if (streak > 0.6) m *= 1 - (streak - 0.6) * 1.2; const sp = hash2(wx, wy, 54); if (sp < 0.1) m *= 0.92; else if (sp > 0.95) m *= 1.07;
     return [c[0] * m, c[1] * m, c[2] * m];
   }
+  // Is this pixel inside a patch where the facing has come away? The mask is sampled per brick so its edge follows the courses,
+  // and the top two rows under the surviving facing are shadowed so the facing reads as having thickness. Returns 0 (no) or a shade.
+  patch(wx, wy, sd, so, fx, fy, thr, gw = 16, gh = 8) { const cy = Math.floor(wy / gh), ox = gw === 16 ? (cy & 1) * 8 : 0, cx = Math.floor((wx + ox) / gw); const f = (X, Y) => fbm((X * gw + gw / 2) / fx + sd, (Y * gh + gh / 2) / fy, this.seed + so, 3) < thr;
+    if (!f(cx, cy)) return 0; const iy = wy - cy * gh; if (iy < 3 && !f(cx, cy - 1)) return iy < 2 ? 0.5 : 0.75; return 1; }
   mat(wx, wy, sd) { return this[this.B.mat](wx, wy, sd); }
 
   // signed distance (px) to the nearest arch opening; negative inside. Also returns which ring stone the pixel falls on.
@@ -119,7 +123,7 @@ export class RoomPainter {
     const B = this.B, N = CHUNK * TILE, x0 = cx * N, y0 = cy * N; const mk = () => { const c = document.createElement('canvas'); c.width = N; c.height = N; return c; };
     const cMain = mk(), cBack = mk(), cFront = mk(); const gM = cMain.getContext('2d'), gB = cBack.getContext('2d'), gF = cFront.getContext('2d');
     const iM = gM.createImageData(N, N), iB = gB.createImageData(N, N), iF = gF.createImageData(N, N); const dM = iM.data, dB = iB.data, dF = iF.data;
-    const voidC = hex(B.void), tint = hex(B.back.tint), capD = hex(B.capDark); let anyM = false, anyB = false, anyF = false;
+    const voidC = hex(B.void).map(v => v * 2.4 + 5), tint = hex(B.back.tint), capD = hex(B.capDark); let anyM = false, anyB = false, anyF = false;
     for (let y = 0; y < N; y++) { const py = y0 + y; if (py >= this.ph + 96) break; const r = Math.floor(py / TILE), ly = py - r * TILE;
       for (let x = 0; x < N; x++) { const px = x0 + x; const c = Math.floor(px / TILE), lx = px - c * TILE; const o = (y * N + x) * 4;
         if (this.solidCell(c, r)) {
@@ -158,7 +162,7 @@ export class RoomPainter {
           else if (dB2 < reach) {
             let col = this.mat(px, py, 40); const lum = (col[0] + col[1] + col[2]) / 3; col = mix3(col, [lum, lum, lum], 0.25); col = mix3(col, tint, B.back.mix);
             let m = B.back.dark; if (dOut < 30) m *= 0.5 + dOut * 0.0167;                 // contact shadow against the rock
-            const fade = smooth(reach * 0.45, reach, dB2); m *= 1 - fade * 0.35; if (reach - dB2 < 5) m *= 0.6;       // ragged dark lip where the wall is broken through
+            const fade = smooth(reach * 0.45, reach, dB2); m *= 1 - fade * 0.35; if (reach - dB2 < 5) m *= 0.88;       // ragged dark lip where the wall is broken through
             dB[o] = col[0] * m; dB[o + 1] = col[1] * m; dB[o + 2] = col[2] * m; dB[o + 3] = 255; anyB = true;
           }
           // ----- front growth: moss tufts on ledges, strands and roots under overhangs -----
