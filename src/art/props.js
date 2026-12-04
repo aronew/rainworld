@@ -72,3 +72,18 @@ export function fallStrip(B, w) { const h = 64, c = mk(w, h), g = c.getContext('
 export function shaft(wPx, hPx, slant) { const c = mk(wPx + Math.abs(slant) + 40, hPx), g = c.getContext('2d'), id = g.createImageData(c.width, hPx), d = id.data;
   for (let y = 0; y < hPx; y++) { const t = y / hPx, spread = 6 + t * 26, cx = 20 + wPx / 2 + (slant > 0 ? slant * t : -slant * (1 - t) + slant * 0), half = wPx / 2 + spread; for (let x = 0; x < c.width; x++) { const dx = Math.abs(x - cx) / half; if (dx >= 1) continue; const o = (y * c.width + x) * 4, a = (1 - dx * dx) * (1 - t) * (0.75 + 0.25 * Math.sin(x * 0.9 - t * 3)) * (1 - Math.max(0, 0.06 - t) * 14); d[o] = 255; d[o + 1] = 255; d[o + 2] = 255; d[o + 3] = Math.max(0, a) * 255; } }
   g.putImageData(id, 0, 0); return c; }
+
+// ---------- the shelter-kit furniture: climbing poles, wires to run along, ledges to drop through ----------
+// Drawn like the terrain: near-black metal with one lit edge, so they read as silhouettes against the fog.
+const silC = (B, k) => { const a = B.sil.ink, b = B.sil.rim; return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; };
+export function pole(lenPx, B, seed) { const c = mk(12, lenPx), g = c.getContext('2d'), r = rng(seed), body = silC(B, 0.34), lit = silC(B, 1.0), dk = silC(B, 0.08);
+  R(g, body, 4, 0, 4, lenPx); R(g, lit, 4, 0, 1, lenPx); R(g, dk, 7, 0, 1, lenPx);
+  for (let y = 10 + ((r() * 14) | 0); y < lenPx - 8; y += 26 + ((r() * 20) | 0)) { R(g, body, 2, y, 8, 4); R(g, lit, 2, y, 8, 1); R(g, dk, 2, y + 3, 8, 1); }   // collars
+  R(g, body, 2, 0, 8, 3); R(g, lit, 2, 0, 8, 1); R(g, body, 1, lenPx - 4, 10, 4); R(g, lit, 1, lenPx - 4, 10, 1); return c; }
+export function wire(lenPx, B, seed) { const c = mk(lenPx, 12), g = c.getContext('2d'), r = rng(seed), body = silC(B, 0.34), lit = silC(B, 1.0), dk = silC(B, 0.08);
+  R(g, body, 0, 0, lenPx, 4); R(g, lit, 0, 0, lenPx, 1); R(g, dk, 0, 3, lenPx, 1);
+  for (let x = 12 + ((r() * 16) | 0); x < lenPx - 10; x += 34 + ((r() * 26) | 0)) { R(g, body, x, 0, 4, 7); R(g, lit, x, 0, 1, 6); if (r() < 0.5) R(g, dk, x + 1, 7, 1, 2 + ((r() * 3) | 0)); }   // clamps, the odd drip of rust
+  R(g, body, 0, 0, 3, 8); R(g, lit, 0, 0, 1, 8); R(g, body, lenPx - 3, 0, 3, 8); return c; }
+export function ledge(wPx, B, seed) { const c = mk(wPx, 14), g = c.getContext('2d'), r = rng(seed), body = silC(B, 0.26), lit = silC(B, 1.0), dk = silC(B, 0.06);
+  R(g, body, 0, 0, wPx, 6); R(g, lit, 0, 0, wPx, 1); R(g, dk, 0, 5, wPx, 1); for (let x = 6 + ((r() * 8) | 0); x < wPx - 4; x += 14 + ((r() * 12) | 0)) R(g, dk, x, 1, 1, 4);   // plank seams
+  for (const x of [2, wPx - 6]) { R(g, body, x, 6, 4, 8); R(g, lit, x, 6, 1, 8); } return c; }

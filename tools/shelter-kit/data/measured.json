@@ -1,0 +1,1270 @@
+{
+ "source": "Measured from one shipped 2D survival-platformer (12 base regions, 632 rooms). Numbers only; no names, maps or art.",
+ "units": {
+  "tile": "20 px",
+  "screen": "1024 x 768 px = 51.2 x 38.4 tiles",
+  "tick": "1/40 s (simulation runs 40 ticks per second)"
+ },
+ "global": {
+  "rooms": 632,
+  "normalRooms": 522,
+  "roomW_p10_p50_p90_max": [
+   48,
+   54,
+   204,
+   504
+  ],
+  "roomH_p10_p50_p90_max": [
+   35,
+   35,
+   121,
+   232
+  ],
+  "screensHist": {
+   "1": 215,
+   "2": 94,
+   "3": 93,
+   "4": 49,
+   "5": 34,
+   "6": 11,
+   "7": 3,
+   "8": 9,
+   "9": 6,
+   "10": 7,
+   "12": 1
+  },
+  "shelterSizeTiles": [
+   48,
+   35
+  ],
+  "gateSizeTiles": [
+   48,
+   35
+  ]
+ },
+ "roomSizes": {
+  "1x1": {
+   "rooms": 324,
+   "wP50": 48,
+   "hP50": 35
+  },
+  "3x1": {
+   "rooms": 50,
+   "wP50": 155,
+   "hP50": 35
+  },
+  "1x3": {
+   "rooms": 42,
+   "wP50": 54,
+   "hP50": 121
+  },
+  "1x2": {
+   "rooms": 55,
+   "wP50": 48,
+   "hP50": 78
+  },
+  "1x4": {
+   "rooms": 10,
+   "wP50": 48,
+   "hP50": 154
+  },
+  "2x1": {
+   "rooms": 41,
+   "wP50": 104,
+   "hP50": 35
+  },
+  "4x1": {
+   "rooms": 19,
+   "wP50": 204,
+   "hP50": 35
+  },
+  "5x1": {
+   "rooms": 25,
+   "wP50": 255,
+   "hP50": 35
+  },
+  "2x2": {
+   "rooms": 20,
+   "wP50": 104,
+   "hP50": 78
+  },
+  "4x2": {
+   "rooms": 6,
+   "wP50": 204,
+   "hP50": 78
+  },
+  "5x2": {
+   "rooms": 6,
+   "wP50": 254,
+   "hP50": 78
+  },
+  "3x3": {
+   "rooms": 5,
+   "wP50": 152,
+   "hP50": 120
+  },
+  "1x5": {
+   "rooms": 8,
+   "wP50": 48,
+   "hP50": 190
+  },
+  "2x3": {
+   "rooms": 4,
+   "wP50": 105,
+   "hP50": 121
+  },
+  "1x6": {
+   "rooms": 4,
+   "wP50": 54,
+   "hP50": 228
+  },
+  "_rule": "Single screen 48x35 tiles. Multi-screen: width ~ 51*nx + 2, height ~ 39*ny - 3 (screens overlap by a few tiles at the seams)."
+ },
+ "pipes": {
+  "kinds": {
+   "exit": 2622,
+   "den": 897,
+   "inroom": 857,
+   "other": 742
+  },
+  "lenToExit": [
+   1,
+   3,
+   14
+  ],
+  "lenToDen": [
+   1,
+   1,
+   3
+  ],
+  "lenInRoom": [
+   9,
+   21,
+   37
+  ]
+ },
+ "exitSides": {
+  "left": 817,
+  "right": 786,
+  "top": 374,
+  "bottom": 534,
+  "interior": 111
+ },
+ "cameras": {
+  "dx": [
+   1014,
+   1021,
+   1024
+  ],
+  "dy": [
+   752,
+   761,
+   768
+  ],
+  "perRoom": [
+   1,
+   2,
+   5
+  ]
+ },
+ "shapes": {
+  "openDepth": [
+   1,
+   5,
+   18
+  ],
+  "wallDepth": [
+   1,
+   5,
+   17
+  ],
+  "largestOpenShare": [
+   0.8804347826086957,
+   1,
+   1
+  ],
+  "aspect": [
+   0.4158415841584158,
+   1.5238095238095237,
+   5.916666666666667
+  ],
+  "headroomAboveFloor": [
+   1,
+   7,
+   29
+  ]
+ },
+ "poles": {
+  "vRun": [
+   1,
+   5,
+   15
+  ],
+  "hRun": [
+   1,
+   3,
+   10
+  ],
+  "vRuns": 5173,
+  "hRuns": 3011
+ },
+ "graph": {
+  "exitsPerNormalRoomHist": {
+   "1": 23,
+   "2": 262,
+   "3": 173,
+   "4": 51,
+   "5": 12,
+   "6": 1
+  },
+  "shelterConnections": "always exactly 1 (shelters are leaves off a corridor room)",
+  "gateConnections": "one room on each side of the gate (2)",
+  "meanDegree": "2.1-2.4 in every region",
+  "note": "Dead ends are almost all shelters; only ~4% of normal rooms have a single exit."
+ },
+ "profiles": {
+  "skyChimneys": {
+   "rooms": 37,
+   "edges": 39,
+   "loops": 3,
+   "shelters": 4,
+   "gates": 3,
+   "roomsPerShelter": 9.25,
+   "hopsToShelter": {
+    "mean": 3.15,
+    "p90": 5,
+    "max": 6
+   },
+   "diameter": 14,
+   "deadEnds": 9,
+   "degreeHist": {
+    "1": 9,
+    "2": 17,
+    "3": 9,
+    "4": 2
+   },
+   "gateToGateHops": [
+    11,
+    4,
+    11
+   ],
+   "screensP50": 2,
+   "screensP90": 4,
+   "screensTotal": 79,
+   "verticalRooms": 17,
+   "horizontalRooms": 15,
+   "tilesPct": {
+    "solid": 42.48,
+    "air": 56.84,
+    "slope": 0.07,
+    "platform": 0.33,
+    "shortcut": 2.73
+   },
+   "polesPer100Open": 6.79,
+   "vertPoleShare": 0.7,
+   "wallBehindPctOfOpen": 36.83,
+   "waterRoomsPct": 0,
+   "waterDepthOfHeight": null,
+   "pipeToExitP50": 8,
+   "pipeToExitP90": 23,
+   "inRoomShortcutsPerRoom": 2.04,
+   "openDepthP50": 5,
+   "openDepthP90": 15,
+   "floorRunP50": 2,
+   "floorRunP90": 8,
+   "densPerRoom": 1.2,
+   "roomsWithDenPct": 50,
+   "spawnLines": 80,
+   "lineages": 24,
+   "swarmRooms": 6,
+   "outposts": 0,
+   "spawnRoleShare": {
+    "ambushTrap": 0.08,
+    "passiveFauna": 0.03,
+    "aerialHunter": 0.18,
+    "neutralFaction": 0.23,
+    "eliteStalker": 0.13,
+    "stalker": 0.13,
+    "ambushHunter": 0.06,
+    "territorialFlyer": 0.19
+   },
+   "dangerShare": {
+    "Rain": 0.11,
+    "Rain(default)": 0.84,
+    "FloodAndRain": 0.05
+   }
+  },
+  "floodedDrains": {
+   "rooms": 45,
+   "edges": 48,
+   "loops": 4,
+   "shelters": 4,
+   "gates": 3,
+   "roomsPerShelter": 11.25,
+   "hopsToShelter": {
+    "mean": 3.32,
+    "p90": 5,
+    "max": 7
+   },
+   "diameter": 14,
+   "deadEnds": 9,
+   "degreeHist": {
+    "1": 9,
+    "2": 25,
+    "3": 9,
+    "5": 2
+   },
+   "gateToGateHops": [
+    12,
+    10,
+    12
+   ],
+   "screensP50": 1,
+   "screensP90": 3,
+   "screensTotal": 70,
+   "verticalRooms": 7,
+   "horizontalRooms": 16,
+   "tilesPct": {
+    "solid": 65.49,
+    "air": 33.36,
+    "slope": 0.47,
+    "platform": 0.39,
+    "shortcut": 1.55
+   },
+   "polesPer100Open": 4.45,
+   "vertPoleShare": 0.92,
+   "wallBehindPctOfOpen": 50.39,
+   "waterRoomsPct": 68.42,
+   "waterDepthOfHeight": 0.33,
+   "pipeToExitP50": 3,
+   "pipeToExitP90": 13,
+   "inRoomShortcutsPerRoom": 0.6,
+   "openDepthP50": 2,
+   "openDepthP90": 5,
+   "floorRunP50": 2,
+   "floorRunP90": 8,
+   "densPerRoom": 1.13,
+   "roomsWithDenPct": 52.63,
+   "spawnLines": 182,
+   "lineages": 11,
+   "swarmRooms": 4,
+   "outposts": 0,
+   "spawnRoleShare": {
+    "neutralFaction": 0.02,
+    "ambushTrap": 0.07,
+    "swarmSwimmer": 0.66,
+    "passiveFauna": 0.19,
+    "eliteStalker": 0.02,
+    "armoredCrawler": 0.05
+   },
+   "dangerShare": {
+    "Rain(default)": 0.89,
+    "FloodAndRain": 0.02,
+    "Flood": 0.09
+   }
+  },
+  "industrialHeights": {
+   "rooms": 50,
+   "edges": 56,
+   "loops": 7,
+   "shelters": 6,
+   "gates": 4,
+   "roomsPerShelter": 8.33,
+   "hopsToShelter": {
+    "mean": 3.11,
+    "p90": 5,
+    "max": 6
+   },
+   "diameter": 16,
+   "deadEnds": 11,
+   "degreeHist": {
+    "1": 11,
+    "2": 21,
+    "3": 14,
+    "4": 3,
+    "5": 1
+   },
+   "gateToGateHops": [
+    13,
+    9,
+    7,
+    11,
+    16,
+    12
+   ],
+   "screensP50": 2,
+   "screensP90": 3,
+   "screensTotal": 81,
+   "verticalRooms": 16,
+   "horizontalRooms": 18,
+   "tilesPct": {
+    "solid": 61.82,
+    "air": 37.51,
+    "slope": 0.17,
+    "platform": 0.22,
+    "shortcut": 1.98
+   },
+   "polesPer100Open": 4.36,
+   "vertPoleShare": 0.87,
+   "wallBehindPctOfOpen": 44.13,
+   "waterRoomsPct": 5,
+   "waterDepthOfHeight": 0.17,
+   "pipeToExitP50": 3,
+   "pipeToExitP90": 12,
+   "inRoomShortcutsPerRoom": 1.02,
+   "openDepthP50": 3,
+   "openDepthP90": 14,
+   "floorRunP50": 2,
+   "floorRunP90": 9,
+   "densPerRoom": 0.98,
+   "roomsWithDenPct": 57.5,
+   "spawnLines": 78,
+   "lineages": 18,
+   "swarmRooms": 4,
+   "outposts": 0,
+   "spawnRoleShare": {
+    "stalker": 0.23,
+    "ambushTrap": 0.04,
+    "aerialHunter": 0.09,
+    "neutralFaction": 0.23,
+    "eliteStalker": 0.09,
+    "armoredCrawler": 0.17,
+    "passiveFauna": 0.14,
+    "apexStalker": 0.01
+   },
+   "dangerShare": {
+    "Rain(default)": 0.76,
+    "FloodAndRain": 0.08,
+    "Flood": 0.16
+   }
+  },
+  "marshWorks": {
+   "rooms": 52,
+   "edges": 57,
+   "loops": 6,
+   "shelters": 8,
+   "gates": 3,
+   "roomsPerShelter": 6.5,
+   "hopsToShelter": {
+    "mean": 2.64,
+    "p90": 4,
+    "max": 5
+   },
+   "diameter": 17,
+   "deadEnds": 11,
+   "degreeHist": {
+    "1": 11,
+    "2": 23,
+    "3": 15,
+    "4": 3
+   },
+   "gateToGateHops": [
+    15,
+    13,
+    9
+   ],
+   "screensP50": 2,
+   "screensP90": 3,
+   "screensTotal": 98,
+   "verticalRooms": 13,
+   "horizontalRooms": 31,
+   "tilesPct": {
+    "solid": 62.55,
+    "air": 37.05,
+    "slope": 0.02,
+    "platform": 0.15,
+    "shortcut": 1.12
+   },
+   "polesPer100Open": 3.18,
+   "vertPoleShare": 0.86,
+   "wallBehindPctOfOpen": 63.01,
+   "waterRoomsPct": 51.22,
+   "waterDepthOfHeight": 0.34,
+   "pipeToExitP50": 4,
+   "pipeToExitP90": 11,
+   "inRoomShortcutsPerRoom": 0.46,
+   "openDepthP50": 4,
+   "openDepthP90": 16,
+   "floorRunP50": 2,
+   "floorRunP90": 5,
+   "densPerRoom": 2.24,
+   "roomsWithDenPct": 60.98,
+   "spawnLines": 333,
+   "lineages": 9,
+   "swarmRooms": 3,
+   "outposts": 2,
+   "spawnRoleShare": {
+    "swarmSwimmer": 0.57,
+    "ambushTrap": 0.1,
+    "stalker": 0.01,
+    "passiveFauna": 0.11,
+    "armoredCrawler": 0.03,
+    "aerialHunter": 0.02,
+    "neutralFaction": 0.16,
+    "eliteStalker": 0.01
+   },
+   "dangerShare": {
+    "Rain(default)": 0.79,
+    "FloodAndRain": 0.12,
+    "Flood": 0.08,
+    "Rain": 0.02
+   }
+  },
+  "windSpires": {
+   "rooms": 38,
+   "edges": 43,
+   "loops": 6,
+   "shelters": 3,
+   "gates": 2,
+   "roomsPerShelter": 12.67,
+   "hopsToShelter": {
+    "mean": 3.63,
+    "p90": 6,
+    "max": 6
+   },
+   "diameter": 16,
+   "deadEnds": 8,
+   "degreeHist": {
+    "1": 8,
+    "2": 17,
+    "3": 10,
+    "4": 1,
+    "5": 2
+   },
+   "gateToGateHops": [
+    15
+   ],
+   "screensP50": 2,
+   "screensP90": 4,
+   "screensTotal": 80,
+   "verticalRooms": 11,
+   "horizontalRooms": 17,
+   "tilesPct": {
+    "solid": 34.68,
+    "air": 64.63,
+    "slope": 0.28,
+    "platform": 0.2,
+    "shortcut": 1.69
+   },
+   "polesPer100Open": 4.81,
+   "vertPoleShare": 0.76,
+   "wallBehindPctOfOpen": 34.32,
+   "waterRoomsPct": 0,
+   "waterDepthOfHeight": null,
+   "pipeToExitP50": 7,
+   "pipeToExitP90": 25,
+   "inRoomShortcutsPerRoom": 0.84,
+   "openDepthP50": 6,
+   "openDepthP90": 17,
+   "floorRunP50": 2,
+   "floorRunP90": 9,
+   "densPerRoom": 1.73,
+   "roomsWithDenPct": 63.64,
+   "spawnLines": 120,
+   "lineages": 12,
+   "swarmRooms": 6,
+   "outposts": 0,
+   "spawnRoleShare": {
+    "passiveFauna": 0.24,
+    "eliteStalker": 0.1,
+    "aerialHunter": 0.16,
+    "ambushTrap": 0.08,
+    "territorialFlyer": 0.08,
+    "neutralFaction": 0.17,
+    "stalker": 0.18
+   },
+   "dangerShare": {
+    "Rain(default)": 0.84,
+    "Flood": 0.03,
+    "FloodAndRain": 0.11,
+    "Rain": 0.03
+   }
+  },
+  "startOutskirts": {
+   "rooms": 54,
+   "edges": 64,
+   "loops": 11,
+   "shelters": 3,
+   "gates": 3,
+   "roomsPerShelter": 18,
+   "hopsToShelter": {
+    "mean": 4.31,
+    "p90": 8,
+    "max": 11
+   },
+   "diameter": 17,
+   "deadEnds": 9,
+   "degreeHist": {
+    "1": 9,
+    "2": 24,
+    "3": 13,
+    "4": 8
+   },
+   "gateToGateHops": [
+    12,
+    14,
+    12
+   ],
+   "screensP50": 1,
+   "screensP90": 2,
+   "screensTotal": 74,
+   "verticalRooms": 8,
+   "horizontalRooms": 25,
+   "tilesPct": {
+    "solid": 61.75,
+    "air": 37.05,
+    "slope": 0.5,
+    "platform": 0.22,
+    "shortcut": 3.02
+   },
+   "polesPer100Open": 5.97,
+   "vertPoleShare": 0.87,
+   "wallBehindPctOfOpen": 38.24,
+   "waterRoomsPct": 4.17,
+   "waterDepthOfHeight": 0.35,
+   "pipeToExitP50": 3,
+   "pipeToExitP90": 10,
+   "inRoomShortcutsPerRoom": 0.8,
+   "openDepthP50": 4,
+   "openDepthP90": 14,
+   "floorRunP50": 2,
+   "floorRunP90": 8,
+   "densPerRoom": 1.29,
+   "roomsWithDenPct": 47.92,
+   "spawnLines": 81,
+   "lineages": 31,
+   "swarmRooms": 8,
+   "outposts": 1,
+   "spawnRoleShare": {
+    "passiveFauna": 0.15,
+    "stalker": 0.19,
+    "neutralFaction": 0.19,
+    "territorialFlyer": 0.14,
+    "ambushTrap": 0.16,
+    "armoredCrawler": 0.12,
+    "aerialHunter": 0.04,
+    "eliteStalker": 0.01,
+    "apexStalker": 0.01
+   },
+   "dangerShare": {
+    "FloodAndRain": 0.17,
+    "Rain(default)": 0.63,
+    "Flood": 0.2
+   }
+  },
+  "darkWarrens": {
+   "rooms": 71,
+   "edges": 79,
+   "loops": 9,
+   "shelters": 10,
+   "gates": 3,
+   "roomsPerShelter": 7.1,
+   "hopsToShelter": {
+    "mean": 2.72,
+    "p90": 4,
+    "max": 7
+   },
+   "diameter": 23,
+   "deadEnds": 14,
+   "degreeHist": {
+    "1": 14,
+    "2": 35,
+    "3": 15,
+    "4": 6,
+    "5": 1
+   },
+   "gateToGateHops": [
+    17,
+    21,
+    18
+   ],
+   "screensP50": 2,
+   "screensP90": 5,
+   "screensTotal": 147,
+   "verticalRooms": 15,
+   "horizontalRooms": 38,
+   "tilesPct": {
+    "solid": 55.49,
+    "air": 43.51,
+    "slope": 0.34,
+    "platform": 0.33,
+    "shortcut": 1.57
+   },
+   "polesPer100Open": 5.4,
+   "vertPoleShare": 0.92,
+   "wallBehindPctOfOpen": 46.18,
+   "waterRoomsPct": 6.9,
+   "waterDepthOfHeight": 0.2,
+   "pipeToExitP50": 3,
+   "pipeToExitP90": 14,
+   "inRoomShortcutsPerRoom": 0.51,
+   "openDepthP50": 4,
+   "openDepthP90": 18,
+   "floorRunP50": 2,
+   "floorRunP90": 10,
+   "densPerRoom": 2.29,
+   "roomsWithDenPct": 77.59,
+   "spawnLines": 628,
+   "lineages": 29,
+   "swarmRooms": 3,
+   "outposts": 0,
+   "spawnRoleShare": {
+    "passiveFauna": 0.1,
+    "swarmCrawler": 0.79,
+    "eliteStalker": 0,
+    "ambushTrap": 0.01,
+    "armoredCrawler": 0.01,
+    "stalker": 0,
+    "aerialHunter": 0.05,
+    "neutralFaction": 0.02,
+    "ambushHunter": 0.01
+   },
+   "dangerShare": {
+    "Flood": 0.15,
+    "FloodAndRain": 0.17,
+    "Rain(default)": 0.49,
+    "Rain": 0.18
+   }
+  },
+  "drownedShore": {
+   "rooms": 58,
+   "edges": 66,
+   "loops": 9,
+   "shelters": 10,
+   "gates": 3,
+   "roomsPerShelter": 5.8,
+   "hopsToShelter": {
+    "mean": 2.23,
+    "p90": 3,
+    "max": 4
+   },
+   "diameter": 15,
+   "deadEnds": 13,
+   "degreeHist": {
+    "1": 13,
+    "2": 23,
+    "3": 16,
+    "4": 5,
+    "5": 1
+   },
+   "gateToGateHops": [
+    12,
+    13,
+    11
+   ],
+   "screensP50": 3,
+   "screensP90": 6,
+   "screensTotal": 151,
+   "verticalRooms": 17,
+   "horizontalRooms": 25,
+   "tilesPct": {
+    "solid": 57.47,
+    "air": 41.93,
+    "slope": 0.27,
+    "platform": 0.09,
+    "shortcut": 1.19
+   },
+   "polesPer100Open": 4.09,
+   "vertPoleShare": 0.68,
+   "wallBehindPctOfOpen": 51.28,
+   "waterRoomsPct": 86.67,
+   "waterDepthOfHeight": 0.41,
+   "pipeToExitP50": 3,
+   "pipeToExitP90": 17,
+   "inRoomShortcutsPerRoom": 0.32,
+   "openDepthP50": 6,
+   "openDepthP90": 25,
+   "floorRunP50": 2,
+   "floorRunP90": 6,
+   "densPerRoom": 2.78,
+   "roomsWithDenPct": 64.44,
+   "spawnLines": 299,
+   "lineages": 6,
+   "swarmRooms": 6,
+   "outposts": 0,
+   "spawnRoleShare": {
+    "eliteStalker": 0.04,
+    "swarmSwimmer": 0.71,
+    "ambushTrap": 0.05,
+    "passiveFauna": 0.15,
+    "aerialHunter": 0.03,
+    "apexSwimmer": 0.02
+   },
+   "dangerShare": {
+    "Rain(default)": 0.67,
+    "Flood": 0.24,
+    "FloodAndRain": 0.09
+   }
+  },
+  "openFields": {
+   "rooms": 49,
+   "edges": 52,
+   "loops": 4,
+   "shelters": 7,
+   "gates": 3,
+   "roomsPerShelter": 7,
+   "hopsToShelter": {
+    "mean": 2.69,
+    "p90": 4,
+    "max": 6
+   },
+   "diameter": 18,
+   "deadEnds": 11,
+   "degreeHist": {
+    "1": 11,
+    "2": 22,
+    "3": 15,
+    "4": 1
+   },
+   "gateToGateHops": [
+    11,
+    18,
+    15
+   ],
+   "screensP50": 3,
+   "screensP90": 6,
+   "screensTotal": 131,
+   "verticalRooms": 5,
+   "horizontalRooms": 28,
+   "tilesPct": {
+    "solid": 55.55,
+    "air": 43.94,
+    "slope": 0.15,
+    "platform": 0.16,
+    "shortcut": 1.18
+   },
+   "polesPer100Open": 4.1,
+   "vertPoleShare": 0.8,
+   "wallBehindPctOfOpen": 52.92,
+   "waterRoomsPct": 12.82,
+   "waterDepthOfHeight": 0.16,
+   "pipeToExitP50": 4,
+   "pipeToExitP90": 16,
+   "inRoomShortcutsPerRoom": 0.28,
+   "openDepthP50": 5,
+   "openDepthP90": 21,
+   "floorRunP50": 2,
+   "floorRunP90": 8,
+   "densPerRoom": 2.13,
+   "roomsWithDenPct": 58.97,
+   "spawnLines": 135,
+   "lineages": 13,
+   "swarmRooms": 4,
+   "outposts": 1,
+   "spawnRoleShare": {
+    "passiveFauna": 0.27,
+    "stalker": 0.13,
+    "armoredCrawler": 0.16,
+    "ambushTrap": 0.08,
+    "territorialFlyer": 0.05,
+    "aerialHunter": 0.06,
+    "neutralFaction": 0.21,
+    "ambushHunter": 0.04
+   },
+   "dangerShare": {
+    "Flood": 0.04,
+    "FloodAndRain": 0.04,
+    "Rain(default)": 0.86,
+    "Rain": 0.06
+   }
+  },
+  "linearRidge": {
+   "rooms": 50,
+   "edges": 52,
+   "loops": 3,
+   "shelters": 7,
+   "gates": 4,
+   "roomsPerShelter": 7.14,
+   "hopsToShelter": {
+    "mean": 2.7,
+    "p90": 4,
+    "max": 6
+   },
+   "diameter": 31,
+   "deadEnds": 12,
+   "degreeHist": {
+    "1": 12,
+    "2": 25,
+    "3": 11,
+    "4": 1,
+    "5": 1
+   },
+   "gateToGateHops": [
+    14,
+    13,
+    24,
+    21,
+    12,
+    31
+   ],
+   "screensP50": 3,
+   "screensP90": 8,
+   "screensTotal": 142,
+   "verticalRooms": 13,
+   "horizontalRooms": 20,
+   "tilesPct": {
+    "solid": 48.16,
+    "air": 51.21,
+    "slope": 0.3,
+    "platform": 0.14,
+    "shortcut": 1.35
+   },
+   "polesPer100Open": 5.04,
+   "vertPoleShare": 0.74,
+   "wallBehindPctOfOpen": 37.86,
+   "waterRoomsPct": 0,
+   "waterDepthOfHeight": null,
+   "pipeToExitP50": 4,
+   "pipeToExitP90": 18,
+   "inRoomShortcutsPerRoom": 1.21,
+   "openDepthP50": 5,
+   "openDepthP90": 24,
+   "floorRunP50": 2,
+   "floorRunP90": 9,
+   "densPerRoom": 2.46,
+   "roomsWithDenPct": 64.1,
+   "spawnLines": 117,
+   "lineages": 5,
+   "swarmRooms": 2,
+   "outposts": 0,
+   "spawnRoleShare": {
+    "passiveFauna": 0.33,
+    "ambushTrap": 0.1,
+    "stalker": 0.21,
+    "eliteStalker": 0.26,
+    "aerialHunter": 0.01,
+    "ambushHunter": 0.09
+   },
+   "dangerShare": {
+    "None": 0.16,
+    "Rain": 0.02,
+    "Flood": 0.02,
+    "Rain(default)": 0.78,
+    "Thunder": 0.02
+   }
+  },
+  "deepCaves": {
+   "rooms": 59,
+   "edges": 69,
+   "loops": 11,
+   "shelters": 7,
+   "gates": 3,
+   "roomsPerShelter": 8.43,
+   "hopsToShelter": {
+    "mean": 4.71,
+    "p90": 11,
+    "max": 16
+   },
+   "diameter": 22,
+   "deadEnds": 13,
+   "degreeHist": {
+    "1": 13,
+    "2": 22,
+    "3": 16,
+    "4": 7,
+    "5": 1
+   },
+   "gateToGateHops": [
+    9,
+    8,
+    9
+   ],
+   "screensP50": 4,
+   "screensP90": 9,
+   "screensTotal": 212,
+   "verticalRooms": 11,
+   "horizontalRooms": 36,
+   "tilesPct": {
+    "solid": 58.32,
+    "air": 41.25,
+    "slope": 0.16,
+    "platform": 0.12,
+    "shortcut": 0.76
+   },
+   "polesPer100Open": 2.25,
+   "vertPoleShare": 0.95,
+   "wallBehindPctOfOpen": 50.69,
+   "waterRoomsPct": 8.16,
+   "waterDepthOfHeight": 0.36,
+   "pipeToExitP50": 4,
+   "pipeToExitP90": 14,
+   "inRoomShortcutsPerRoom": 0.84,
+   "openDepthP50": 4,
+   "openDepthP90": 17,
+   "floorRunP50": 2,
+   "floorRunP90": 10,
+   "densPerRoom": 2.2,
+   "roomsWithDenPct": 48.98,
+   "spawnLines": 224,
+   "lineages": 12,
+   "swarmRooms": 2,
+   "outposts": 0,
+   "spawnRoleShare": {
+    "apexSwimmer": 0,
+    "ambushTrap": 0.08,
+    "eliteStalker": 0.26,
+    "armoredCrawler": 0.26,
+    "aerialHunter": 0.1,
+    "neutralFaction": 0.16,
+    "stalker": 0.02,
+    "ambushHunter": 0.1,
+    "passiveFauna": 0.01
+   },
+   "dangerShare": {
+    "Rain(default)": 0.19,
+    "Flood": 0.34,
+    "FloodAndRain": 0.1,
+    "None": 0.37
+   }
+  },
+  "machineCore": {
+   "rooms": 69,
+   "edges": 82,
+   "loops": 14,
+   "shelters": 5,
+   "gates": 2,
+   "roomsPerShelter": 13.8,
+   "hopsToShelter": {
+    "mean": 4.03,
+    "p90": 7,
+    "max": 9
+   },
+   "diameter": 20,
+   "deadEnds": 7,
+   "degreeHist": {
+    "1": 7,
+    "2": 37,
+    "3": 18,
+    "4": 6,
+    "5": 1
+   },
+   "gateToGateHops": [
+    20
+   ],
+   "screensP50": 2,
+   "screensP90": 6,
+   "screensTotal": 189,
+   "verticalRooms": 17,
+   "horizontalRooms": 14,
+   "tilesPct": {
+    "solid": 50.22,
+    "air": 49.42,
+    "slope": 0.16,
+    "platform": 0.01,
+    "shortcut": 0.9
+   },
+   "polesPer100Open": 6.69,
+   "vertPoleShare": 0.58,
+   "wallBehindPctOfOpen": 49.48,
+   "waterRoomsPct": 0,
+   "waterDepthOfHeight": null,
+   "pipeToExitP50": 3,
+   "pipeToExitP90": 7,
+   "inRoomShortcutsPerRoom": 0.13,
+   "openDepthP50": 5,
+   "openDepthP90": 14,
+   "floorRunP50": 2,
+   "floorRunP90": 10,
+   "densPerRoom": 0.37,
+   "roomsWithDenPct": 11.29,
+   "spawnLines": 8,
+   "lineages": 0,
+   "swarmRooms": 0,
+   "outposts": 0,
+   "spawnRoleShare": {
+    "ambushTrap": 1
+   },
+   "dangerShare": {
+    "None": 0.96,
+    "Rain(default)": 0.04
+   }
+  }
+ },
+ "gates": {
+  "count": 18,
+  "regions": 12,
+  "gatesPerRegionHist": {
+   "2": 2,
+   "3": 8,
+   "4": 2
+  },
+  "requirementHist": {
+   "1": 9,
+   "2": 9,
+   "3": 9,
+   "4": 4,
+   "5": 5
+  },
+  "symmetricShare": 0.28,
+  "requirementScale": "1..5 (karma levels)",
+  "requirementVsDistanceFromStart": {
+   "enter_d1": {
+    "n": 10,
+    "mean": 3.2,
+    "hist": {
+     "1": 1,
+     "2": 1,
+     "3": 4,
+     "4": 3,
+     "5": 1
+    }
+   },
+   "enter_d0": {
+    "n": 3,
+    "mean": 2,
+    "hist": {
+     "2": 3
+    }
+   },
+   "enter_d3": {
+    "n": 7,
+    "mean": 2.14,
+    "hist": {
+     "1": 3,
+     "2": 1,
+     "3": 2,
+     "4": 1
+    }
+   },
+   "enter_d2": {
+    "n": 14,
+    "mean": 2.57,
+    "hist": {
+     "1": 4,
+     "2": 4,
+     "3": 3,
+     "5": 3
+    }
+   },
+   "enter_d4": {
+    "n": 2,
+    "mean": 3,
+    "hist": {
+     "1": 1,
+     "5": 1
+    }
+   }
+  },
+  "rule": "Each gate has a requirement per side. A gate opens when (requirement - 1) <= karmaIndex (0-based karma), i.e. karma level >= requirement, using the requirement of the side the player approaches from. A carried allied companion can add its karma bonus. Gate rooms hold no spawns.",
+  "gateRoom": "single screen ~48x35 tiles, one exit to each region, a door pair in the middle; regions are separate maps and the gate swaps the world"
+ },
+ "spawning": {
+  "model": "Spawns live in dens: a den is a pipe end inside the wall. Each spawn line binds a creature type (and optional count) to a room + den index. Creatures leave the den during a cycle and return; dead ones respawn next cycle. A lineage den holds an escalation chain: when its creature dies, the den advances to the next type with the listed probability.",
+  "noSpawnsIn": [
+   "shelter rooms",
+   "gate rooms"
+  ],
+  "byHopsFromShelter": {
+   "hop1": {
+    "spawnsPerRoom": 2.03,
+    "predatorShare": 0.49
+   },
+   "hop2": {
+    "spawnsPerRoom": 2.4,
+    "predatorShare": 0.49
+   },
+   "hop3": {
+    "spawnsPerRoom": 1.77,
+    "predatorShare": 0.42
+   },
+   "hop4": {
+    "spawnsPerRoom": 1.44,
+    "predatorShare": 0.58
+   },
+   "hop5": {
+    "spawnsPerRoom": 1.39,
+    "predatorShare": 0.67
+   },
+   "hop6plus": {
+    "spawnsPerRoom": 0.56,
+    "predatorShare": 0.53
+   }
+  },
+  "groupSize_p50_p90_max": [
+   1,
+   7,
+   30
+  ],
+  "lineages": {
+   "count": 170,
+   "chainLen_p10_p50_p90": [
+    2,
+    3,
+    4
+   ],
+   "startsEmptyShare": 0.19,
+   "advanceChance_p10_p50_p90": [
+    0.1,
+    0.4,
+    0.5
+   ],
+   "lastStepIsTerminalShare": 1
+  },
+  "difficultyVariantLines": {
+   "all": 267,
+   "normal": 98,
+   "easy": 114,
+   "hard": 283,
+   "normal+hard": 31,
+   "normal+easy": 80
+  },
+  "denPipeLength_p10_p50_p90": [
+   1,
+   1,
+   3
+  ],
+  "offscreenDens": "Large flyers and roaming hunters spawn from an off-map den and enter through exits.",
+  "regionalAttitudes": "Per region, each creature type can like / avoid / be forbidden from specific rooms (room attraction table)."
+ },
+ "cycle": {
+  "ticksPerSecond": 40,
+  "defaultLengthSeconds": [
+   400,
+   800
+  ],
+  "formula": "cycleTicks = lerp(minSec, maxSec, u) * 40 with u uniform; one mode skews u = 0.35 + 0.65 * r^1.2 (longer cycles more likely). Optional fixed max-length mode.",
+  "multipliers": {
+   "harshCharacter": "0.33 to 0.5 of base (shorter in hard mode, region dependent)",
+   "coldWorld": 0.7,
+   "userSetting": "global multiplier"
+  },
+  "warningSeconds": 60,
+  "screenShakeLastSeconds": 12,
+  "startUpSeconds": [
+   60,
+   15
+  ],
+  "precycle": {
+   "chancePerRegionPct": "region parameter (0..100)",
+   "lengthTicks": [
+    4800,
+    12000
+   ],
+   "note": "Some cycles open with a survivable rain phase of 2-5 min before the dry window."
+  },
+  "rainHit": "When timer >= cycleLength the deadly rain starts: rooms flood or are swept depending on their danger type (Rain, Flood, FloodAndRain, None for sheltered interiors, or a storm variant).",
+  "dayNight": {
+   "duskPaletteSwap": true,
+   "sunsetStartFractionOfCycle": [
+    0.02,
+    0.045
+   ]
+  }
+ },
+ "karma": {
+  "levels": 5,
+  "extendedLevels": "up to 10 after late-game upgrades",
+  "rules": [
+   "Successful hibernation in a shelter (enough food) raises karma by 1.",
+   "Dying lowers karma by 1 unless karma is protected (a protector item eaten that cycle keeps it).",
+   "Gates check karma against their side requirement."
+  ],
+  "gateRequirementHist": {
+   "1": 9,
+   "2": 9,
+   "3": 9,
+   "4": 4,
+   "5": 5
+  }
+ }
+}

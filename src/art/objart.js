@@ -27,3 +27,24 @@ export const claws = () => once('claws', () => { const P = new Pix(22, 22), W = 
 export const emitter = () => once('emit', () => { const P = new Pix(18, 14); P.rect(2, 4, 14, 8, IR[2]); P.rect(2, 4, 14, 2, IR[3]); P.rect(6, 0, 6, 5, [190, 140, 60]); P.rect(6, 0, 2, 5, [240, 200, 110]); P.rect(0, 10, 18, 4, IR[1]); return P.outline().canvas(); });
 export const vent = () => once('vent', () => { const P = new Pix(30, 14); P.rect(3, 6, 24, 8, RUST[1]); P.rect(3, 6, 24, 2, RUST[3]); for (let x = 6; x < 26; x += 4) P.rect(x, 2, 2, 5, IR[0]); P.rect(1, 0, 28, 3, RUST[2]); P.rect(1, 0, 28, 1, RUST[3]); return P.outline().canvas(); });
 export const puff = () => once('puff', () => { const P = new Pix(24, 24); P.ell(12, 12, 10, 10, [[200, 206, 214], [228, 232, 238], [250, 250, 252]], {}); const d = P.d; for (let i = 0; i < 24 * 24; i++) { const x = i % 24, y = (i / 24) | 0, r = Math.hypot(x - 12, y - 12) / 10; if (d[i * 4 + 3]) d[i * 4 + 3] = hash2(x, y, 3) < 1.15 - r ? 150 : 0; } return P.canvas(); });
+
+// ---------- pipes, dens, the karma door ----------
+// A pipe mouth, 32 px: a black throat in a pale collar, with ticks showing which way it swallows. `d` is the way in ([dx, dy], y up).
+export const mouth = (d, exit) => once('mouth' + d[0] + d[1] + (exit ? 1 : 0), () => { const P = new Pix(32, 32), C = exit ? ramp(0x3a3428, 0x8a7c5c, 0xcabb8a, 0xfff2c4) : ramp(0x2a2e34, 0x5c666e, 0x8e9aa2, 0xc8d4da);
+  P.disc(16, 16, 13, C[1]); P.disc(16, 16, 11.5, C[2]); P.disc(15.4, 15.4, 10.4, C[3]); P.disc(16, 16, 9.6, C[1]); P.disc(16, 16, 8.4, [6, 6, 8]); P.disc(16 + d[0] * 2, 16 - d[1] * 2, 6, [0, 0, 0]);
+  for (const k of [-1, 0, 1]) { const px = 16 + d[0] * 3 + (d[1] ? k * 4 : 0), py = 16 - d[1] * 3 + (d[0] ? k * 4 : 0); P.rect(px - 1, py - 1, 2, 2, k === 0 ? C[3] : C[2]); }
+  for (const a of [0.6, 2.2, 3.9, 5.3]) P.rect(16 + Math.cos(a) * 12 - 1, 16 + Math.sin(a) * 12 - 1, 2, 2, C[0]);   // bolts
+  return P.canvas(); });
+// A den: a ragged burrow in the rock with something's eyes at the back of it.
+export const den = () => once('den', () => { const P = new Pix(32, 32); for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2, r = 9 + hash2(i, 3, 8) * 4; P.disc(16 + Math.cos(a) * r * 0.55, 16 + Math.sin(a) * r * 0.55, r * 0.55, [3, 3, 5]); }
+  P.disc(16, 16, 8, [0, 0, 0]); for (let i = 0; i < 9; i++) { const a = hash2(i, 5, 8) * Math.PI * 2; P.rect(16 + Math.cos(a) * 12, 16 + Math.sin(a) * 11, 2, 1, [38, 34, 30]); } return P.canvas(); });
+export const denEyes = () => once('denEyes', () => { const P = new Pix(10, 4); P.rect(1, 1, 2, 2, [255, 210, 120]); P.rect(7, 1, 2, 2, [255, 210, 120]); return P.canvas(); });
+// One tile of the karma door: a heavy shutter with a seam of light.
+export const kdoor = () => once('kdoor', () => { const P = new Pix(32, 32); for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) { let c = x < 3 || x > 28 ? IR[0] : x < 5 || x > 26 ? IR[3] : (y % 16) === 0 ? IR[0] : (y % 16) === 1 ? IR[3] : IR[1 + (hash2(x >> 2, y >> 3, 4) < 0.5 ? 0 : 1)]; if (hash2(x, y, 6) < 0.05) c = RUST[1]; P.set(x, y, c); }
+  P.rect(15, 0, 2, 32, [240, 214, 150]); P.rect(14, 0, 1, 32, [120, 96, 50]); P.rect(17, 0, 1, 32, [120, 96, 50]); return P.canvas(); });
+export const kframe = () => once('kframe', () => { const P = new Pix(32, 32); P.rect(0, 0, 5, 32, IR[2]); P.rect(0, 0, 1, 32, IR[3]); P.rect(27, 0, 5, 32, IR[2]); P.rect(27, 0, 1, 32, IR[3]); for (let y = 4; y < 32; y += 12) { P.rect(0, y, 5, 2, IR[0]); P.rect(27, y, 5, 2, IR[0]); } return P.canvas(); });
+// The karma mark: a ring holding one bar for each level. `lit` paints it in gold (met) rather than pale ash.
+export const karma = (n, lit, big) => once('karma' + n + (lit ? 1 : 0) + (big ? 1 : 0), () => { const S = big ? 2 : 1, P = new Pix(30 * S, 30 * S), C = lit ? ramp(0x5a4416, 0xb88a2c, 0xf0c060, 0xfff0c0) : ramp(0x2e3236, 0x6a7278, 0xb8c0c4, 0xf0f4f4);
+  P.disc(15 * S, 15 * S, 14 * S, C[1]); P.disc(15 * S, 15 * S, 12.6 * S, C[2]); P.disc(15 * S, 15 * S, 11.4 * S, [8, 9, 11]);
+  const h = 2 * S, gap = 2 * S, tot = n * h + (n - 1) * gap, y0 = Math.round(15 * S - tot / 2); for (let i = 0; i < n; i++) { const y = y0 + i * (h + gap), half = Math.sqrt(Math.max(0, (10.4 * S) ** 2 - (y + h / 2 - 15 * S) ** 2)) - 2 * S; P.rect(Math.round(15 * S - half), y, Math.round(half * 2), h, C[i === n - 1 ? 3 : 2]); }
+  return P.canvas(); });

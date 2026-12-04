@@ -1,0 +1,19 @@
+{
+  "seed": 20,
+  "start": "VN",
+  "jumpUp": 4,
+  "jumpAcross": 3,
+  "regions": [
+    { "prefix": "VN", "zone": "veins", "name": "The Veins", "profile": "startOutskirts", "rooms": 30 },
+    { "prefix": "OV", "zone": "overflow", "name": "The Overflow", "profile": "drownedShore", "rooms": 32 },
+    { "prefix": "PU", "zone": "pump", "name": "The Pumpworks", "profile": "industrialHeights", "rooms": 30 },
+    { "prefix": "LN", "zone": "line", "name": "The Dead Line", "profile": "darkWarrens", "rooms": 34 },
+    { "prefix": "WL", "zone": "walls", "name": "Inside the Walls", "profile": "skyChimneys", "rooms": 32 },
+    { "prefix": "GD", "zone": "gardens", "name": "The High Gardens", "profile": "windSpires", "rooms": 28 }
+  ],
+  "links": [["VN", "OV"], ["VN", "PU"], ["OV", "PU"], ["OV", "LN"], ["PU", "LN"], ["LN", "WL"], ["PU", "WL"], ["WL", "GD"]],
+  "requirements": {
+    "VN>OV": 1, "OV>VN": 1, "VN>PU": 2, "PU>VN": 1, "OV>PU": 2, "PU>OV": 1, "OV>LN": 3, "LN>OV": 1,
+    "PU>LN": 3, "LN>PU": 2, "LN>WL": 3, "WL>LN": 1, "PU>WL": 4, "WL>PU": 2, "WL>GD": 5, "GD>WL": 1
+  }
+}

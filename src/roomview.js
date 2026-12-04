@@ -10,6 +10,7 @@ import { TILE, CHUNK, VIEW_TW, VIEW_TH } from './config.js';
 import { hash2, hashStr, rng, hex } from './util.js';
 import { planDecor } from './art/decor.js';
 import * as P from './art/props.js';
+import { PLAT } from './room.js';
 
 export const ORDER = { BACK: 10, BACKPROP: 12, MAIN: 14, PROP: 16, ENEMY: 20, PLAYER: 24, FX: 26, WATER: 30, FRONT: 34, FRONTFX: 36 };
 
@@ -43,7 +44,9 @@ export class RoomView {
     for (const d of D.drains) { this.sprite(P.drain(B, sd + d.x), d.x, d.y, ORDER.BACKPROP + 1, 0.5, 0.5); const pool = this.pools.find(p => p.p === d.pool); const y0 = d.pool.top + 0.8, y1 = d.y - 0.55, h = (y1 - y0) * TILE; if (h < 8) continue;
       const t = fallTex.clone(); t.needsUpdate = true; t.repeat.set(1, h / 64); const m = this.sprite(t, d.x, y0, ORDER.BACKPROP + 3, 0.5, 0, { w: 14, h }); this.falls.push({ m, t, x: d.x, pool, acc: Math.random() }); this.light(d.x, y0 + 0.5, B.water.foam, 2.5, 0.1); }
     // climbables sit in front of the wall and catch the light
-    for (const c of room.climbs) { const len = (c.y1 - c.y0 + 1) * TILE; if (c.type === 'hang') this.sprite(P.climbHang(c.kind, len, B, sd + c.x), c.x + 0.5, c.y1 + 1, ORDER.PROP, 0.5, 1); else { const right = room.baseSolid(c.x + 1, c.y0) || c.side > 0; this.sprite(P.climbWall(c.kind, len, c.side, B, sd + c.x), right ? c.x + 1 : c.x, c.y0, ORDER.PROP, right ? 1 : 0, 0, { flip: right }); } }
+    for (const [y, x0, x1] of room.data.hp || []) this.sprite(P.wire((x1 - x0 + 1) * TILE, B, sd + y * 31 + x0), x0, y + 1 / TILE, ORDER.PROP, 0, 1);
+    { const W = room.w; for (let y = 0; y < room.h; y++) for (let x = 0; x < W; x++) if (room.grid[y * W + x] === PLAT) { let x1 = x; while (x1 + 1 < W && room.grid[y * W + x1 + 1] === PLAT) x1++; this.sprite(P.ledge((x1 - x + 1) * TILE, B, sd + y * 17 + x), x, y + 1 + 1 / TILE, ORDER.PROP, 0, 1); x = x1; } }
+    for (const c of room.climbs) { const len = (c.y1 - c.y0 + 1) * TILE; if (c.pole) { this.sprite(P.pole(len, B, sd + c.x * 5 + c.y0), c.x + 0.5, c.y0, ORDER.PROP, 0.5, 0); continue; } if (c.type === 'hang') this.sprite(P.climbHang(c.kind, len, B, sd + c.x), c.x + 0.5, c.y1 + 1, ORDER.PROP, 0.5, 1); else { const right = room.baseSolid(c.x + 1, c.y0) || c.side > 0; this.sprite(P.climbWall(c.kind, len, c.side, B, sd + c.x), right ? c.x + 1 : c.x, c.y0, ORDER.PROP, right ? 1 : 0, 0, { flip: right }); } }
   }
   poolAt(x, y) { for (const p of this.pools) if (p.contains(x) && y <= p.top + 1.2 && y >= p.p.y0 - 1) return p; return null; }
   _chunk(cx, cy) { const key = cx + cy * 1024; if (this.chunks.has(key)) return false; const c = this.painter.paintChunk(cx, cy), H = this.room.h, rec = { meshes: [] };
