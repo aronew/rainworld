@@ -1,0 +1,11 @@
+{
+ "source": "PlayerData.get_nailDamage (Assembly-CSharp.dll, CIL switch on nailUpgrades)",
+ "damageByUpgrade": {
+  "0": 5,
+  "1": 9,
+  "2": 13,
+  "3": 17,
+  "4": 21
+ },
+ "note": "HealthManager.damageScaling.LevelNMult is indexed by needle level 1..5 (= nailUpgrades 0..4). Interpretation from field names: incoming needle damage is multiplied by the level multiplier."
+}

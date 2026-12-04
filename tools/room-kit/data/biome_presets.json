@@ -1,0 +1,820 @@
+{
+ "note": "Generic biome presets. Numbers are measured medians of one region of the reference game (calibratedFrom); names, art and themes are yours to invent. pitsPerCell is derived (hazard placements per room / screens per room / 6).",
+ "presets": {
+  "cavern": {
+   "calibratedFrom": "PATH_OF_BONE",
+   "border": [
+    2,
+    3
+   ],
+   "islandsPer1000Tiles": 0.63,
+   "platformShare": 0.17,
+   "solidFrac": 0.6,
+   "pitsPerCell": 0.6,
+   "stepWithinOneJumpPct": 38.6,
+   "stepAbove10Pct": 20.2,
+   "gapsNeedingDashPct": 16,
+   "wallsOver11Pct": 5,
+   "hazards": {
+    "SPIKES": 65,
+    "LAVA": 3
+   },
+   "look": {
+    "saturation": 0.78,
+    "ambient": "#9fa0ae",
+    "intensity": 0.72,
+    "heroLight": "#d6d6d6",
+    "heroLightAlpha": 0.641,
+    "darkRoomPct": 25,
+    "gradeCurve": {
+     "r": [
+      0.237,
+      0.516,
+      0.796
+     ],
+     "g": [
+      0.234,
+      0.467,
+      0.726
+     ],
+     "b": [
+      0.23,
+      0.461,
+      0.716
+     ],
+     "note": "output at input 0.25/0.5/0.75"
+    },
+    "surface": "Dust",
+    "windyPct": 0,
+    "depthLayersPct": {
+     "fg<-2": 26.2,
+     "fg-2..-0.5": 14.1,
+     "play±0.5": 25.2,
+     "bg0.5..3": 10.3,
+     "bg3..10": 12.9,
+     "bg10..30": 7.6,
+     "bg>30": 3.7
+    },
+    "decorPer100Tiles": 26.31,
+    "particleSystemsPerRoom": 157
+   }
+  },
+  "citadel": {
+   "calibratedFrom": "CITY_OF_SONG",
+   "border": [
+    2,
+    3
+   ],
+   "islandsPer1000Tiles": 0.17,
+   "platformShare": 0.07,
+   "solidFrac": 0.595,
+   "pitsPerCell": 0.31,
+   "stepWithinOneJumpPct": 25.5,
+   "stepAbove10Pct": 24.8,
+   "gapsNeedingDashPct": 21.6,
+   "wallsOver11Pct": 15.9,
+   "hazards": {
+    "SPIKES": 121,
+    "LAVA": 68,
+    "STEAM": 16,
+    "COAL": 11,
+    "ZAP": 4
+   },
+   "look": {
+    "saturation": 0.85,
+    "ambient": "#878787",
+    "intensity": 1,
+    "heroLight": "#f0f0f0",
+    "heroLightAlpha": 0.485,
+    "darkRoomPct": 20,
+    "gradeCurve": {
+     "r": [
+      0.239,
+      0.59,
+      0.843
+     ],
+     "g": [
+      0.248,
+      0.501,
+      0.754
+     ],
+     "b": [
+      0.236,
+      0.442,
+      0.671
+     ],
+     "note": "output at input 0.25/0.5/0.75"
+    },
+    "surface": "Dust",
+    "windyPct": 0,
+    "depthLayersPct": {
+     "fg<-2": 23.9,
+     "fg-2..-0.5": 9.2,
+     "play±0.5": 24.5,
+     "bg0.5..3": 12,
+     "bg3..10": 15.7,
+     "bg10..30": 9.1,
+     "bg>30": 5.7
+    },
+    "decorPer100Tiles": 31.91,
+    "particleSystemsPerRoom": 111
+   }
+  },
+  "fields": {
+   "calibratedFrom": "WILDS",
+   "border": [
+    2,
+    3
+   ],
+   "islandsPer1000Tiles": 0.47,
+   "platformShare": 0.22,
+   "solidFrac": 0.699,
+   "pitsPerCell": 0.29,
+   "stepWithinOneJumpPct": 22.5,
+   "stepAbove10Pct": 39.7,
+   "gapsNeedingDashPct": 37,
+   "wallsOver11Pct": 12.9,
+   "hazards": {
+    "SPIKES": 72,
+    "COAL": 11,
+    "LAVA": 9
+   },
+   "look": {
+    "saturation": 0.8,
+    "ambient": "#bdbdbd",
+    "intensity": 0.9,
+    "heroLight": "#e9dcd6",
+    "heroLightAlpha": 0.666,
+    "darkRoomPct": 14,
+    "gradeCurve": {
+     "r": [
+      0.214,
+      0.508,
+      0.803
+     ],
+     "g": [
+      0.25,
+      0.5,
+      0.75
+     ],
+     "b": [
+      0.231,
+      0.463,
+      0.731
+     ],
+     "note": "output at input 0.25/0.5/0.75"
+    },
+    "surface": "Dust",
+    "windyPct": 0,
+    "depthLayersPct": {
+     "fg<-2": 25.1,
+     "fg-2..-0.5": 11.1,
+     "play±0.5": 25.4,
+     "bg0.5..3": 9,
+     "bg3..10": 16.1,
+     "bg10..30": 9.2,
+     "bg>30": 4
+    },
+    "decorPer100Tiles": 20.75,
+    "particleSystemsPerRoom": 125
+   }
+  },
+  "moor": {
+   "calibratedFrom": "GREYMOOR",
+   "border": [
+    2,
+    3
+   ],
+   "islandsPer1000Tiles": 0.37,
+   "platformShare": 0.16,
+   "solidFrac": 0.589,
+   "pitsPerCell": 0.11,
+   "stepWithinOneJumpPct": 23.6,
+   "stepAbove10Pct": 29.2,
+   "gapsNeedingDashPct": 24.4,
+   "wallsOver11Pct": 11,
+   "hazards": {
+    "SPIKES": 17
+   },
+   "look": {
+    "saturation": 0.47,
+    "ambient": "#b2b2b2",
+    "intensity": 0.685,
+    "heroLight": "#bbbbbb",
+    "heroLightAlpha": 0.809,
+    "darkRoomPct": 30,
+    "gradeCurve": {
+     "r": [
+      0.21,
+      0.542,
+      0.852
+     ],
+     "g": [
+      0.252,
+      0.505,
+      0.753
+     ],
+     "b": [
+      0.249,
+      0.481,
+      0.714
+     ],
+     "note": "output at input 0.25/0.5/0.75"
+    },
+    "surface": "Wood",
+    "windyPct": 0,
+    "depthLayersPct": {
+     "fg<-2": 23.8,
+     "fg-2..-0.5": 9.6,
+     "play±0.5": 27.6,
+     "bg0.5..3": 12.4,
+     "bg3..10": 13.3,
+     "bg10..30": 9,
+     "bg>30": 4.3
+    },
+    "decorPer100Tiles": 28.56,
+    "particleSystemsPerRoom": 137
+   }
+  },
+  "marsh": {
+   "calibratedFrom": "SWAMP",
+   "border": [
+    2,
+    3
+   ],
+   "islandsPer1000Tiles": 0,
+   "platformShare": 0,
+   "solidFrac": 0.691,
+   "pitsPerCell": 0.15,
+   "stepWithinOneJumpPct": 19,
+   "stepAbove10Pct": 52.4,
+   "gapsNeedingDashPct": 40,
+   "wallsOver11Pct": 12.1,
+   "hazards": {
+    "SPIKES": 18
+   },
+   "look": {
+    "saturation": 0.8,
+    "ambient": "#b2ac9f",
+    "intensity": 0.9,
+    "heroLight": "#c3c0b9",
+    "heroLightAlpha": 1,
+    "darkRoomPct": 100,
+    "gradeCurve": {
+     "r": [
+      0.248,
+      0.491,
+      0.801
+     ],
+     "g": [
+      0.256,
+      0.517,
+      0.762
+     ],
+     "b": [
+      0.235,
+      0.49,
+      0.745
+     ],
+     "note": "output at input 0.25/0.5/0.75"
+    },
+    "surface": "Moss",
+    "windyPct": 0,
+    "depthLayersPct": {
+     "fg<-2": 31.3,
+     "fg-2..-0.5": 12.2,
+     "play±0.5": 24.3,
+     "bg0.5..3": 9.4,
+     "bg3..10": 13.2,
+     "bg10..30": 8.4,
+     "bg>30": 1.3
+    },
+    "decorPer100Tiles": 22.87,
+    "particleSystemsPerRoom": 99
+   }
+  },
+  "waterworks": {
+   "calibratedFrom": "AQUEDUCT",
+   "border": [
+    2,
+    3
+   ],
+   "islandsPer1000Tiles": 0.06,
+   "platformShare": 0.11,
+   "solidFrac": 0.657,
+   "pitsPerCell": 0.1,
+   "stepWithinOneJumpPct": 11.5,
+   "stepAbove10Pct": 42.3,
+   "gapsNeedingDashPct": 57.1,
+   "wallsOver11Pct": 10.4,
+   "hazards": {
+    "SPIKES": 17
+   },
+   "look": {
+    "saturation": 0.7,
+    "ambient": "#6d95bd",
+    "intensity": 0.7,
+    "heroLight": "#ffffff",
+    "heroLightAlpha": 0.659,
+    "darkRoomPct": 90,
+    "gradeCurve": {
+     "r": [
+      0.25,
+      0.5,
+      0.75
+     ],
+     "g": [
+      0.25,
+      0.509,
+      0.796
+     ],
+     "b": [
+      0.328,
+      0.552,
+      0.776
+     ],
+     "note": "output at input 0.25/0.5/0.75"
+    },
+    "surface": "Moss",
+    "windyPct": 0,
+    "depthLayersPct": {
+     "fg<-2": 33,
+     "fg-2..-0.5": 13.4,
+     "play±0.5": 23.5,
+     "bg0.5..3": 11.3,
+     "bg3..10": 10.5,
+     "bg10..30": 5.2,
+     "bg>30": 3
+    },
+    "decorPer100Tiles": 19.53,
+    "particleSystemsPerRoom": 180
+   }
+  },
+  "foundry": {
+   "calibratedFrom": "DOCKS",
+   "border": [
+    2,
+    3
+   ],
+   "islandsPer1000Tiles": 0.26,
+   "platformShare": 0.13,
+   "solidFrac": 0.641,
+   "pitsPerCell": 0.6,
+   "stepWithinOneJumpPct": 31,
+   "stepAbove10Pct": 13.8,
+   "gapsNeedingDashPct": 25.4,
+   "wallsOver11Pct": 14.2,
+   "hazards": {
+    "LAVA": 51,
+    "COAL": 36,
+    "SPIKES": 14,
+    "COAL_SPIKES": 7
+   },
+   "look": {
+    "saturation": 0.75,
+    "ambient": "#a1a1a1",
+    "intensity": 0.7,
+    "heroLight": "#d2c8c1",
+    "heroLightAlpha": 0.322,
+    "darkRoomPct": 52,
+    "gradeCurve": {
+     "r": [
+      0.23,
+      0.536,
+      0.827
+     ],
+     "g": [
+      0.25,
+      0.5,
+      0.75
+     ],
+     "b": [
+      0.241,
+      0.5,
+      0.759
+     ],
+     "note": "output at input 0.25/0.5/0.75"
+    },
+    "surface": "Metal",
+    "windyPct": 0,
+    "depthLayersPct": {
+     "fg<-2": 21.1,
+     "fg-2..-0.5": 8.9,
+     "play±0.5": 29.4,
+     "bg0.5..3": 10.5,
+     "bg3..10": 15.8,
+     "bg10..30": 12.4,
+     "bg>30": 2
+    },
+    "decorPer100Tiles": 28.55,
+    "particleSystemsPerRoom": 132
+   }
+  },
+  "thicket": {
+   "calibratedFrom": "SHELLWOOD_THICKET",
+   "border": [
+    2,
+    3
+   ],
+   "islandsPer1000Tiles": 0,
+   "platformShare": 0,
+   "solidFrac": 0.61,
+   "pitsPerCell": 0.6,
+   "stepWithinOneJumpPct": 28.3,
+   "stepAbove10Pct": 37.4,
+   "gapsNeedingDashPct": 40.5,
+   "wallsOver11Pct": 11.6,
+   "hazards": {
+    "SPIKES": 49
+   },
+   "look": {
+    "saturation": 0.79,
+    "ambient": "#929292",
+    "intensity": 1,
+    "heroLight": "#d8d8d8",
+    "heroLightAlpha": 0.641,
+    "darkRoomPct": 18,
+    "gradeCurve": {
+     "r": [
+      0.234,
+      0.543,
+      0.852
+     ],
+     "g": [
+      0.268,
+      0.519,
+      0.76
+     ],
+     "b": [
+      0.27,
+      0.476,
+      0.683
+     ],
+     "note": "output at input 0.25/0.5/0.75"
+    },
+    "surface": "Wood",
+    "windyPct": 0,
+    "depthLayersPct": {
+     "fg<-2": 25.9,
+     "fg-2..-0.5": 10.8,
+     "play±0.5": 21,
+     "bg0.5..3": 10.1,
+     "bg3..10": 17.9,
+     "bg10..30": 12.1,
+     "bg>30": 2.2
+    },
+    "decorPer100Tiles": 32.76,
+    "particleSystemsPerRoom": 138
+   }
+  },
+  "summit": {
+   "calibratedFrom": "PEAK",
+   "border": [
+    2,
+    3
+   ],
+   "islandsPer1000Tiles": 0.14,
+   "platformShare": 0.11,
+   "solidFrac": 0.7,
+   "pitsPerCell": 0.34,
+   "stepWithinOneJumpPct": 35.4,
+   "stepAbove10Pct": 52.5,
+   "gapsNeedingDashPct": 52.8,
+   "wallsOver11Pct": 16.2,
+   "hazards": {
+    "SPIKES": 153
+   },
+   "look": {
+    "saturation": 0.85,
+    "ambient": "#878787",
+    "intensity": 1,
+    "heroLight": "#f0f0f0",
+    "heroLightAlpha": 0.485,
+    "darkRoomPct": 37,
+    "gradeCurve": {
+     "r": [
+      0.239,
+      0.59,
+      0.843
+     ],
+     "g": [
+      0.248,
+      0.501,
+      0.754
+     ],
+     "b": [
+      0.236,
+      0.442,
+      0.671
+     ],
+     "note": "output at input 0.25/0.5/0.75"
+    },
+    "surface": "Dust",
+    "windyPct": 0,
+    "depthLayersPct": {
+     "fg<-2": 27.2,
+     "fg-2..-0.5": 11.3,
+     "play±0.5": 27.1,
+     "bg0.5..3": 10.1,
+     "bg3..10": 13,
+     "bg10..30": 8.5,
+     "bg>30": 2.8
+    },
+    "decorPer100Tiles": 12.12,
+    "particleSystemsPerRoom": 159
+   }
+  },
+  "abyss": {
+   "calibratedFrom": "ABYSS",
+   "border": [
+    2,
+    3
+   ],
+   "islandsPer1000Tiles": 0,
+   "platformShare": 0.07,
+   "solidFrac": 0.689,
+   "pitsPerCell": 0.27,
+   "stepWithinOneJumpPct": 48.6,
+   "stepAbove10Pct": 36.1,
+   "gapsNeedingDashPct": 40.4,
+   "wallsOver11Pct": 15.5,
+   "hazards": {
+    "SPIKES": 74,
+    "COAL_SPIKES": 45,
+    "LAVA": 33,
+    "COAL": 26
+   },
+   "look": {
+    "saturation": 0.7,
+    "ambient": "#6d95bd",
+    "intensity": 0.7,
+    "heroLight": "#ffffff",
+    "heroLightAlpha": 0.659,
+    "darkRoomPct": 56,
+    "gradeCurve": {
+     "r": [
+      0.25,
+      0.5,
+      0.75
+     ],
+     "g": [
+      0.25,
+      0.509,
+      0.796
+     ],
+     "b": [
+      0.328,
+      0.552,
+      0.776
+     ],
+     "note": "output at input 0.25/0.5/0.75"
+    },
+    "surface": "Dust",
+    "windyPct": 0,
+    "depthLayersPct": {
+     "fg<-2": 32.5,
+     "fg-2..-0.5": 12.5,
+     "play±0.5": 23.9,
+     "bg0.5..3": 9.3,
+     "bg3..10": 10.7,
+     "bg10..30": 8.6,
+     "bg>30": 2.5
+    },
+    "decorPer100Tiles": 17.96,
+    "particleSystemsPerRoom": 92
+   }
+  },
+  "maze": {
+   "calibratedFrom": "DUST_MAZE",
+   "border": [
+    2,
+    3
+   ],
+   "islandsPer1000Tiles": 1.98,
+   "platformShare": 0.47,
+   "solidFrac": 0.374,
+   "pitsPerCell": 0.6,
+   "stepWithinOneJumpPct": 23.9,
+   "stepAbove10Pct": 29.2,
+   "gapsNeedingDashPct": 32.5,
+   "wallsOver11Pct": 12.6,
+   "hazards": {
+    "SPIKES": 107
+   },
+   "look": {
+    "saturation": 0.47,
+    "ambient": "#b2b2b2",
+    "intensity": 0.65,
+    "heroLight": "#bbbbbb",
+    "heroLightAlpha": 0.541,
+    "darkRoomPct": 9,
+    "gradeCurve": {
+     "r": [
+      0.21,
+      0.542,
+      0.852
+     ],
+     "g": [
+      0.252,
+      0.505,
+      0.753
+     ],
+     "b": [
+      0.249,
+      0.481,
+      0.714
+     ],
+     "note": "output at input 0.25/0.5/0.75"
+    },
+    "surface": "Dust",
+    "windyPct": 0,
+    "depthLayersPct": {
+     "fg<-2": 13.5,
+     "fg-2..-0.5": 14.3,
+     "play±0.5": 29.5,
+     "bg0.5..3": 13.4,
+     "bg3..10": 19.5,
+     "bg10..30": 5.6,
+     "bg>30": 4.2
+    },
+    "decorPer100Tiles": 41.18,
+    "particleSystemsPerRoom": 75
+   }
+  },
+  "dream": {
+   "calibratedFrom": "MEMORY",
+   "border": [
+    2,
+    3
+   ],
+   "islandsPer1000Tiles": 0.31,
+   "platformShare": 0.68,
+   "solidFrac": 0.572,
+   "pitsPerCell": 0.54,
+   "stepWithinOneJumpPct": 9.5,
+   "stepAbove10Pct": 65.2,
+   "gapsNeedingDashPct": 36.1,
+   "wallsOver11Pct": 33.9,
+   "hazards": {
+    "SPIKES": 62,
+    "RESPAWN_PIT": 22
+   },
+   "look": {
+    "saturation": 0.72,
+    "ambient": "#d6c0a5",
+    "intensity": 0.8,
+    "heroLight": "#fff1da",
+    "heroLightAlpha": 0.228,
+    "darkRoomPct": 67,
+    "gradeCurve": {
+     "r": [
+      0.22,
+      0.517,
+      0.852
+     ],
+     "g": [
+      0.25,
+      0.5,
+      0.75
+     ],
+     "b": [
+      0.326,
+      0.497,
+      0.695
+     ],
+     "note": "output at input 0.25/0.5/0.75"
+    },
+    "surface": "Silk",
+    "windyPct": 0,
+    "depthLayersPct": {
+     "fg<-2": 32.1,
+     "fg-2..-0.5": 10.3,
+     "play±0.5": 29.1,
+     "bg0.5..3": 10.1,
+     "bg3..10": 10.4,
+     "bg10..30": 5.7,
+     "bg>30": 2.3
+    },
+    "decorPer100Tiles": 5.94,
+    "particleSystemsPerRoom": 221
+   }
+  },
+  "bellfort": {
+   "calibratedFrom": "BELLTOWN",
+   "border": [
+    2,
+    3
+   ],
+   "islandsPer1000Tiles": 0.08,
+   "platformShare": 0.05,
+   "solidFrac": 0.835,
+   "pitsPerCell": 0.53,
+   "stepWithinOneJumpPct": 23.1,
+   "stepAbove10Pct": 61.5,
+   "gapsNeedingDashPct": 5.9,
+   "wallsOver11Pct": 21.3,
+   "hazards": {
+    "SPIKES": 16
+   },
+   "look": {
+    "saturation": 0.98,
+    "ambient": "#b2b4b1",
+    "intensity": 0.87,
+    "heroLight": "#ddd8d1",
+    "heroLightAlpha": 0.784,
+    "darkRoomPct": 67,
+    "gradeCurve": {
+     "r": [
+      0.254,
+      0.559,
+      0.855
+     ],
+     "g": [
+      0.25,
+      0.5,
+      0.75
+     ],
+     "b": [
+      0.25,
+      0.447,
+      0.661
+     ],
+     "note": "output at input 0.25/0.5/0.75"
+    },
+    "surface": "Bell",
+    "windyPct": 0,
+    "depthLayersPct": {
+     "fg<-2": 30.2,
+     "fg-2..-0.5": 12.6,
+     "play±0.5": 22.2,
+     "bg0.5..3": 10.6,
+     "bg3..10": 16.4,
+     "bg10..30": 6.9,
+     "bg>30": 1
+    },
+    "decorPer100Tiles": 18.61,
+    "particleSystemsPerRoom": 73
+   }
+  },
+  "undercroft": {
+   "calibratedFrom": "UNDERSTORE",
+   "border": [
+    2,
+    3
+   ],
+   "islandsPer1000Tiles": 0,
+   "platformShare": 0,
+   "solidFrac": 0.63,
+   "pitsPerCell": 0.44,
+   "stepWithinOneJumpPct": 12.8,
+   "stepAbove10Pct": 44.7,
+   "gapsNeedingDashPct": 27,
+   "wallsOver11Pct": 15,
+   "hazards": {
+    "SPIKES": 57,
+    "STEAM": 16,
+    "COAL": 9,
+    "LAVA": 2
+   },
+   "look": {
+    "saturation": 0.85,
+    "ambient": "#878787",
+    "intensity": 1,
+    "heroLight": "#f0f0f0",
+    "heroLightAlpha": 0.485,
+    "darkRoomPct": 54,
+    "gradeCurve": {
+     "r": [
+      0.239,
+      0.59,
+      0.843
+     ],
+     "g": [
+      0.248,
+      0.501,
+      0.754
+     ],
+     "b": [
+      0.236,
+      0.442,
+      0.671
+     ],
+     "note": "output at input 0.25/0.5/0.75"
+    },
+    "surface": "Metal",
+    "windyPct": 0,
+    "depthLayersPct": {
+     "fg<-2": 21.8,
+     "fg-2..-0.5": 10.4,
+     "play±0.5": 28.4,
+     "bg0.5..3": 15.4,
+     "bg3..10": 14.5,
+     "bg10..30": 7.8,
+     "bg>30": 1.6
+    },
+    "decorPer100Tiles": 29.36,
+    "particleSystemsPerRoom": 76
+   }
+  }
+ }
+}

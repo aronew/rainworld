@@ -1,0 +1,663 @@
+{
+ "rooms": 549,
+ "view": {
+  "assumed": {
+   "w": 30.6,
+   "h": 17.2
+  },
+  "halfHFromLocks": {
+   "n": 955,
+   "p10": 8.3,
+   "p25": 9.1,
+   "med": 10.4,
+   "p75": 12.1,
+   "p90": 14.5
+  },
+  "halfWFromLocks": {
+   "n": 561,
+   "p10": 14,
+   "p25": 14.6,
+   "med": 17.9,
+   "p75": 25.9,
+   "p90": 40.7
+  }
+ },
+ "size": {
+  "widthTiles": {
+   "n": 549,
+   "p10": 40,
+   "p25": 55,
+   "med": 100,
+   "p75": 150,
+   "p90": 209
+  },
+  "heightTiles": {
+   "n": 549,
+   "p10": 22,
+   "p25": 30,
+   "med": 50,
+   "p75": 98,
+   "p90": 150
+  },
+  "screensWide": {
+   "n": 549,
+   "p10": 1.31,
+   "p25": 1.8,
+   "med": 3.27,
+   "p75": 4.9,
+   "p90": 6.83
+  },
+  "screensTall": {
+   "n": 549,
+   "p10": 1.28,
+   "p25": 1.74,
+   "med": 2.91,
+   "p75": 5.7,
+   "p90": 8.72
+  },
+  "areaScreens": {
+   "n": 549,
+   "p10": 2.72,
+   "p25": 5.12,
+   "med": 10.19,
+   "p75": 18.7,
+   "p90": 34.23
+  },
+  "areaHist": {
+   "8+": 58.7,
+   "4–8": 23,
+   "2–4": 13.3,
+   "1–2": 4.7,
+   "≤1": 0.4
+  }
+ },
+ "archetypes": {
+  "chamber": {
+   "rooms": 117,
+   "pct": 21.3
+  },
+  "hub": {
+   "rooms": 111,
+   "pct": 20.2
+  },
+  "dead end": {
+   "rooms": 105,
+   "pct": 19.1
+  },
+  "corridor": {
+   "rooms": 57,
+   "pct": 10.4
+  },
+  "bench room": {
+   "rooms": 48,
+   "pct": 8.7
+  },
+  "boss": {
+   "rooms": 41,
+   "pct": 7.5
+  },
+  "arena": {
+   "rooms": 37,
+   "pct": 6.7
+  },
+  "shaft": {
+   "rooms": 33,
+   "pct": 6
+  }
+ },
+ "gates": {
+  "perRoom": {
+   "n": 549,
+   "p10": 1,
+   "p25": 1,
+   "med": 2,
+   "p75": 3,
+   "p90": 5
+  },
+  "perRoomHist": {
+   "1": 26.4,
+   "2": 34.1,
+   "3": 16.6,
+   "4": 9.1,
+   "5+": 13.8
+  },
+  "sides": {
+   "door": 88,
+   "bottom": 177,
+   "right": 510,
+   "left": 551,
+   "top": 174
+  },
+  "topPatterns": {
+   "LR": 89,
+   "L": 70,
+   "R": 47,
+   "LRT": 20,
+   "LB": 20,
+   "LT": 17,
+   "LRB": 17,
+   "B": 17,
+   "L2R": 12,
+   "TB": 10,
+   "LD": 9,
+   "R2": 9,
+   "L2R2": 9,
+   "RB": 8
+  },
+  "sideOpeningH": {
+   "n": 1050,
+   "p10": 4,
+   "p25": 4,
+   "med": 4,
+   "p75": 4,
+   "p90": 8
+  },
+  "sideGateHeightFrac": {
+   "n": 1050,
+   "p10": 0.08,
+   "p25": 0.16,
+   "med": 0.32,
+   "p75": 0.63,
+   "p90": 0.82
+  },
+  "floorDropUnderSideGate": {
+   "n": 1050,
+   "p10": 0,
+   "p25": 0,
+   "med": 0,
+   "p75": 0,
+   "p90": 0
+  },
+  "apronTiles": {
+   "n": 1050,
+   "p10": 1,
+   "p25": 7,
+   "med": 13,
+   "p75": 30,
+   "p90": 40
+  },
+  "apronHist": {
+   "0": 8.8,
+   "16+": 44.9,
+   "8–15": 26.4,
+   "4–7": 14.8,
+   "1–3": 5.2
+  },
+  "topGateW": {
+   "n": 164,
+   "p10": 4,
+   "p25": 4,
+   "med": 4,
+   "p75": 4,
+   "p90": 6.8
+  },
+  "bottomGateW": {
+   "n": 157,
+   "p10": 4,
+   "p25": 4,
+   "med": 4,
+   "p75": 4,
+   "p90": 8.6
+  }
+ },
+ "camera": {
+  "locksPerRoom": {
+   "n": 549,
+   "p10": 1,
+   "p25": 3,
+   "med": 7,
+   "p75": 13,
+   "p90": 19
+  },
+  "locksPerScreen": {
+   "n": 549,
+   "p10": 0.23,
+   "p25": 0.43,
+   "med": 0.65,
+   "p75": 0.95,
+   "p90": 1.3
+  },
+  "axes": {
+   "xMin+yMin+xMax+yMax": 21.9,
+   "yMin+yMax": 19.8,
+   "yMin": 11.8,
+   "xMin+yMin+yMax": 9.2,
+   "xMin+yMin+xMax": 7.5,
+   "yMin+xMax+yMax": 6.6,
+   "xMin+yMin": 4.7,
+   "yMin+xMax": 3.8,
+   "xMin+xMax": 3.6,
+   "yMax": 3,
+   "xMin+xMax+yMax": 2.4,
+   "xMin": 2.1,
+   "xMax": 1.8,
+   "xMin+yMax": 1,
+   "xMax+yMax": 0.9,
+   "none": 0.2
+  },
+  "boxW": {
+   "n": 4881,
+   "p10": 11,
+   "p25": 18.5,
+   "med": 30.6,
+   "p75": 51.2,
+   "p90": 85.8
+  },
+  "boxH": {
+   "n": 4881,
+   "p10": 8.8,
+   "p25": 12.8,
+   "med": 19.2,
+   "p75": 25.2,
+   "p90": 38.4
+  },
+  "openSpaceCovered": {
+   "n": 549,
+   "p10": 0.5,
+   "p25": 0.79,
+   "med": 0.99,
+   "p75": 1,
+   "p90": 1
+  },
+  "noLookDownPct": 37.5,
+  "noLookUpPct": 13.2,
+  "stateVariantPct": 1.2
+ },
+ "hazards": {
+  "objectsByKind": {
+   "SPIKES": 1381,
+   "LAVA": 174,
+   "COAL_SPIKES": 52,
+   "COAL": 95,
+   "ZAP": 24,
+   "STEAM": 52,
+   "RESPAWN_PIT": 22,
+   "ACID": 1
+  },
+  "roomsWithKindPct": {
+   "SPIKES": 47.2,
+   "LAVA": 6.4,
+   "COAL_SPIKES": 0.5,
+   "COAL": 3.3,
+   "ZAP": 0.5,
+   "STEAM": 3.8,
+   "RESPAWN_PIT": 0.5,
+   "ACID": 0.2
+  },
+  "respawnTriggersPerRoom": {
+   "n": 549,
+   "p10": 0,
+   "p25": 0,
+   "med": 2,
+   "p75": 7,
+   "p90": 13
+  },
+  "respawnMarkersPerRoom": {
+   "n": 549,
+   "p10": 1,
+   "p25": 2,
+   "med": 5,
+   "p75": 11,
+   "p90": 17
+  },
+  "triggersPerMarker": {
+   "n": 2402,
+   "p10": 1,
+   "p25": 1,
+   "med": 1,
+   "p75": 1,
+   "p90": 1
+  },
+  "triggerToMarkerDist": {
+   "n": 2402,
+   "p10": 0.9,
+   "p25": 2,
+   "med": 3.7,
+   "p75": 5,
+   "p90": 5.6
+  },
+  "markerHeightAboveFloor": {
+   "n": 3942,
+   "p10": 1,
+   "p25": 1,
+   "med": 2,
+   "p75": 2,
+   "p90": 2
+  },
+  "hazardBoxW": {
+   "n": 1785,
+   "p10": 1.9,
+   "p25": 2.7,
+   "med": 5.5,
+   "p75": 11.8,
+   "p90": 23.2
+  },
+  "hazardBoxH": {
+   "n": 1785,
+   "p10": 1.4,
+   "p25": 2.6,
+   "med": 5.5,
+   "p75": 8.1,
+   "p90": 15
+  }
+ },
+ "terrain": {
+  "solidFromTilesPct": 94.3,
+  "colliderKinds": {
+   "terrain collider": 6204,
+   "terrain collider non slider": 4913,
+   "roof collider basic": 3594,
+   "roof collider": 782,
+   "plat collider": 327,
+   "bone plat": 219,
+   "gameobject": 171,
+   "collider core": 103,
+   "platform": 87,
+   "breakable wall": 85,
+   "solid": 84,
+   "wall collider": 82,
+   "steep slope": 73,
+   "window collider": 64,
+   "terrain": 62,
+   "collider": 60,
+   "floor collider": 55,
+   "moss crumble plat": 48,
+   "explode wall": 42,
+   "lilypad plat": 40
+  },
+  "surfaceFlags": {
+   "NonSlider": 9978,
+   "Roof": 4392,
+   "NonThunker": 1285,
+   "DustyPlatform": 195,
+   "TinkEffect": 1374,
+   "SteepSlope": 97,
+   "PersistentBoolItem": 296,
+   "LiftPlatform": 119,
+   "TiltPlat": 145,
+   "Breakable": 1
+  },
+  "roomsWithNonSliderPct": 98.7,
+  "roomsWithSteepSlopePct": 10.9,
+  "oneWayColliders": 0,
+  "nonSliderShapes": {
+   "horizontal": 5226,
+   "vertical (wall)": 2543,
+   "block": 2209
+  },
+  "wallFaceNonSliderShare": {
+   "n": 538,
+   "p10": 0.17,
+   "p25": 0.31,
+   "med": 0.48,
+   "p75": 0.67,
+   "p90": 0.9
+  },
+  "tallWallNonSliderShare": {
+   "n": 335,
+   "p10": 0.03,
+   "p25": 0.11,
+   "med": 0.25,
+   "p75": 0.52,
+   "p90": 0.81
+  },
+  "ceilingRoofShare": {
+   "n": 547,
+   "p10": 0.24,
+   "p25": 0.51,
+   "med": 0.75,
+   "p75": 0.92,
+   "p90": 1
+  },
+  "noClamberRegionH": {
+   "n": 2471,
+   "p10": 2.7,
+   "p25": 3.1,
+   "med": 7.9,
+   "p75": 8,
+   "p90": 12.6
+  }
+ },
+ "movers": {
+  "DustyPlatform": 193,
+  "NoSuperJumpCollider": 121,
+  "ChainInteraction": 3855,
+  "BouncePod": 453,
+  "HarpoonHook": 706,
+  "PushableRubble": 768,
+  "LiftPlatform": 116,
+  "Trapdoor": 107,
+  "VentRegion": 103,
+  "AirZone": 76,
+  "ConveyorMovement": 94,
+  "TiltPlat": 146
+ },
+ "regions": {
+  "SandRegion": 84,
+  "NoTeleportRegion": 821,
+  "MusicRegion": 152,
+  "DarknessRegion": 303,
+  "LavaBox": 174,
+  "SceneAppearanceRegion": 367,
+  "SurfaceWaterRegion": 170,
+  "AbyssWater": 168,
+  "MaggotRegion": 168,
+  "FrostRegion": 113,
+  "CameraShakeRegion": 29
+ },
+ "content": {
+  "enemiesPerScreen": {
+   "n": 549,
+   "p10": 0,
+   "p25": 0,
+   "med": 0.2,
+   "p75": 0.52,
+   "p90": 0.98
+  },
+  "enemyHeightAboveFloor": {
+   "n": 2546,
+   "p10": 0,
+   "p25": 0,
+   "med": 1,
+   "p75": 7,
+   "p90": 15
+  },
+  "enemyHeightHist": {
+   "on floor (0–1)": 51.2,
+   "2–4": 11.3,
+   "5–10": 21.4,
+   "11+": 16.1
+  },
+  "flyingShareMedian": 0.38,
+  "act3OnlyEnemyShare": {
+   "n": 373,
+   "p10": 0,
+   "p25": 0,
+   "med": 0,
+   "p75": 0,
+   "p90": 0.25
+  },
+  "detourFromRoute": {
+   "pickup": {
+    "n": 69,
+    "p10": 1,
+    "p25": 4,
+    "med": 21,
+    "p75": 41,
+    "p90": 70,
+    "onRoutePct": 13,
+    "tuckedAway8plusPct": 65.2
+   },
+   "npc": {
+    "n": 314,
+    "p10": 0,
+    "p25": 1,
+    "med": 2,
+    "p75": 9,
+    "p90": 26,
+    "onRoutePct": 47.8,
+    "tuckedAway8plusPct": 27.1
+   },
+   "enemy": {
+    "n": 1261,
+    "p10": 0,
+    "p25": 2,
+    "med": 6,
+    "p75": 17,
+    "p90": 41,
+    "onRoutePct": 21.4,
+    "tuckedAway8plusPct": 46.2
+   },
+   "breakable": {
+    "n": 1301,
+    "p10": 0,
+    "p25": 1,
+    "med": 6,
+    "p75": 17,
+    "p90": 40,
+    "onRoutePct": 26.1,
+    "tuckedAway8plusPct": 44.6
+   },
+   "bench": {
+    "n": 47,
+    "p10": 0,
+    "p25": 0,
+    "med": 1,
+    "p75": 20,
+    "p90": 39,
+    "onRoutePct": 53.2,
+    "tuckedAway8plusPct": 29.8
+   },
+   "lever": {
+    "n": 88,
+    "p10": 0,
+    "p25": 2,
+    "med": 9,
+    "p75": 27,
+    "p90": 54,
+    "onRoutePct": 21.6,
+    "tuckedAway8plusPct": 56.8
+   },
+   "rosaryCache": {
+    "n": 64,
+    "p10": 4,
+    "p25": 10,
+    "med": 26,
+    "p75": 40,
+    "p90": 51,
+    "onRoutePct": 1.6,
+    "tuckedAway8plusPct": 78.1
+   },
+   "arena": {
+    "n": 3,
+    "p10": 8,
+    "p25": 8,
+    "med": 8,
+    "p75": 13,
+    "p90": 13,
+    "onRoutePct": 0,
+    "tuckedAway8plusPct": 100
+   }
+  },
+  "distanceFromNearestGate": {
+   "pickup": {
+    "n": 126,
+    "p10": 6,
+    "p25": 22,
+    "med": 60,
+    "p75": 98,
+    "p90": 141
+   },
+   "npc": {
+    "n": 464,
+    "p10": 3,
+    "p25": 11,
+    "med": 27,
+    "p75": 51,
+    "p90": 90
+   },
+   "enemy": {
+    "n": 1754,
+    "p10": 20,
+    "p25": 32,
+    "med": 50,
+    "p75": 75,
+    "p90": 115
+   },
+   "breakable": {
+    "n": 1778,
+    "p10": 13,
+    "p25": 23,
+    "med": 43,
+    "p75": 70,
+    "p90": 116
+   },
+   "bench": {
+    "n": 97,
+    "p10": 10,
+    "p25": 15,
+    "med": 27,
+    "p75": 37,
+    "p90": 59
+   },
+   "arena": {
+    "n": 14,
+    "p10": 2,
+    "p25": 8,
+    "med": 45,
+    "p75": 56,
+    "p90": 100
+   },
+   "lever": {
+    "n": 216,
+    "p10": 2,
+    "p25": 14,
+    "med": 34,
+    "p75": 60,
+    "p90": 106
+   },
+   "rosaryCache": {
+    "n": 100,
+    "p10": 26,
+    "p25": 31,
+    "med": 51,
+    "p75": 79,
+    "p90": 133
+   }
+  },
+  "breakableShapes": {
+   "wall": 1606,
+   "floor": 1151,
+   "small": 2093
+  },
+  "breakableHits": {
+   "1": 4512,
+   "2": 47,
+   "3": 264,
+   "4": 25,
+   "5": 1,
+   "6": 1
+  }
+ },
+ "art": {
+  "bandSharePct": {
+   "fg": 37.4,
+   "play": 25.5,
+   "bg": 26.5,
+   "far": 10.6
+  },
+  "spritesPerScreen": {
+   "n": 549,
+   "p10": 45.7,
+   "p25": 82.2,
+   "med": 121.3,
+   "p75": 165.1,
+   "p90": 198.1
+  },
+  "fgPerBin": {
+   "solidRock": 0.74,
+   "rockEdge": 2.64,
+   "openAir": 0.15
+  }
+ }
+}
