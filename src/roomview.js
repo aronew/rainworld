@@ -52,7 +52,11 @@ export class RoomView {
   // paint the chunks the camera can see; `budget` limits how many new ones per call
   ensure(camX, camY, budget = 1) { const H = this.room.h, x0 = Math.floor((camX - VIEW_TW / 2 - 2) / CHUNK), x1 = Math.floor((camX + VIEW_TW / 2 + 2) / CHUNK), y0 = Math.floor((H - (camY + VIEW_TH / 2 + 2)) / CHUNK), y1 = Math.floor((H - (camY - VIEW_TH / 2 - 2)) / CHUNK);
     for (let cy = Math.max(0, y0); cy <= Math.min(this.ny - 1, y1); cy++) for (let cx = Math.max(0, x0); cx <= Math.min(this.nx - 1, x1); cx++) if (this._chunk(cx, cy) && --budget <= 0) return; }
-  update(dt, camX, camY) { this.t += dt; this.ensure(camX, camY, 1); this.backdrop.update(camX, camY); this.rain.update(dt, camX, camY); for (const p of this.pools) p.update(dt);
+  // between the frames that need a chunk now, paint the rest of the room outward from the camera, so walking never waits on the painter
+  _ahead(camX, camY) { if (this.allPainted || (this.tick = (this.tick | 0) + 1) % 5) return; const H = this.room.h; let best = null, bd = 1e9;
+    for (let cy = 0; cy < this.ny; cy++) for (let cx = 0; cx < this.nx; cx++) { if (this.chunks.has(cx + cy * 1024)) continue; const d = Math.abs(cx * CHUNK + CHUNK / 2 - camX) + Math.abs(H - cy * CHUNK - CHUNK / 2 - camY) * 1.5; if (d < bd) { bd = d; best = [cx, cy]; } }
+    if (best) this._chunk(best[0], best[1]); else this.allPainted = true; }
+  update(dt, camX, camY) { this.t += dt; this.ensure(camX, camY, 1); this._ahead(camX, camY); this.backdrop.update(camX, camY); this.rain.update(dt, camX, camY); for (const p of this.pools) p.update(dt);
     for (const f of this.falls) { f.t.offset.y = (this.t * 2.6) % 1; f.acc += dt; if (f.acc > 0.09 && f.pool) { f.acc = 0; f.pool.splash(f.x + (Math.random() - 0.5) * 0.3, -0.5 - Math.random() * 0.5, 0.25); } }
     for (const f of this.flicker) { const k = 1 + Math.sin(this.t * 9 + f.ph) * f.f * 0.5 + (Math.random() - 0.5) * f.f; f.l.material.color.copy(f.base).multiplyScalar(k); } }
   dispose() { this.backdrop.dispose(); this.rain.dispose(); for (const p of this.pools) p.dispose(); for (const rec of this.chunks.values()) for (const m of rec.meshes) { m.material.map.dispose(); m.material.dispose(); }

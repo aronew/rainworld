@@ -34,18 +34,19 @@ export class TilePainter {
   _los(l, c, r) { const lx = l.px / TILE, ly = l.py / TILE, tx = c + 0.5, ty = r + 0.5, dx = tx - lx, dy = ty - ly, dist = Math.hypot(dx, dy), n = Math.ceil(dist * 2.5);
     for (let i = 1; i < n; i++) { const t = i / n, x = lx + dx * t, y = ly + dy * t; if (Math.hypot(tx - x, ty - y) < 1.7) break; if (this.rock(Math.floor(x), Math.floor(y))) return false; } return true; }
   // how much a point of wall would give back if light fell on it: courses of brick, big blocks, or poured faces with seams
-  _albedo(wx, wy) { const sd = this.seed, zone = fbm(wx / 260, wy / 200, sd + 40, 2);
-    if (zone < 0.45) { const row = Math.floor(wy / 8), off = (row & 1) * 10, u = (wx + off) % 20; if (wy % 8 === 0 || u === 0) return 0.04; const h = hash2(Math.floor((wx + off) / 20), row, sd + 41); return h < 0.06 ? 0.1 : 0.45 + 0.55 * h; }
-    if (zone < 0.62) { const row = Math.floor(wy / 16), off = (row & 1) * 16, u = (wx + off) % 32; if (wy % 16 === 0 || u === 0) return 0.04; return 0.4 + 0.5 * hash2(Math.floor((wx + off) / 32), row, sd + 42); }
-    if (wy % 64 === 0 || (wx % 96 === 0 && hash2(Math.floor(wx / 96), Math.floor(wy / 64), sd + 44) < 0.5)) return 0.08; return 0.22 + 0.45 * fbm(wx / 40, wy / 70, sd + 43, 3); }
+  _albedo(wx, wy, zone, stain) { const sd = this.seed;
+    if (zone < 0.45) { const row = wy >> 3, off = (row & 1) * 10, u = (wx + off) % 20; if ((wy & 7) === 0 || u === 0) return 0.04; const h = hash2((wx + off) / 20 | 0, row, sd + 41); return h < 0.06 ? 0.1 : 0.45 + 0.55 * h; }
+    if (zone < 0.62) { const row = wy >> 4, off = (row & 1) * 16, u = (wx + off) & 31; if ((wy & 15) === 0 || u === 0) return 0.04; return 0.4 + 0.5 * hash2((wx + off) >> 5, row, sd + 42); }
+    if ((wy & 63) === 0 || (wx % 96 === 0 && hash2(wx / 96 | 0, wy >> 6, sd + 44) < 0.5)) return 0.08; return 0.22 + 0.45 * stain; }
   // the per-pixel pass over the dark body of the rock (the atlas rim is left as drawn)
   _shade(g, c0, r0) { const N = CHUNK * TILE, id = g.getImageData(0, 0, N, N), d = id.data, S = this.B.sil, ink = S.ink, rim = S.rim, LC = this.lampC, inkMax = Math.max(ink[0], ink[1], ink[2]) + 26;
     const X0 = c0 * TILE, Y0 = r0 * TILE, lamps = this.lamps.filter(l => l.px > X0 - LAMP_R && l.px < X0 + N + LAMP_R && l.py > Y0 - LAMP_R && l.py < Y0 + N + LAMP_R), open = [];
     for (let r = r0; r < r0 + CHUNK; r++) for (let c = c0; c < c0 + CHUNK; c++) { if (!this.rock(c, r)) continue; open.length = 0; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if ((dx || dy) && !this.rock(c + dx, r + dy)) open.push(dx, dy);
+      const zone = fbm((c + 0.5) * TILE / 260, (r + 0.5) * TILE / 200, this.seed + 40, 2), st = zone >= 0.62 ? [0, 1, 2, 3].map(q => fbm((c * TILE + (q & 1) * 16 + 8) / 40, (r * TILE + (q >> 1) * 16 + 8) / 70, this.seed + 43, 3)) : null;
       const lit = open.length ? lamps.filter(l => Math.hypot(l.px - (c + 0.5) * TILE, l.py - (r + 0.5) * TILE) < LAMP_R + 40 && this._los(l, c, r)) : [];
       for (let py = 0; py < TILE; py++) for (let px = 0; px < TILE; px++) { const o = (((r - r0) * TILE + py) * N + (c - c0) * TILE + px) * 4; if (d[o + 3] < 255 || d[o] > inkMax || d[o + 1] > inkMax || d[o + 2] > inkMax) continue;
         let dd = 70; for (let k = 0; k < open.length; k += 2) { const dx = open[k], dy = open[k + 1], ex = dx > 0 ? (dx - 1) * TILE + (TILE - px) : dx < 0 ? (-dx - 1) * TILE + px + 1 : 0, ey = dy > 0 ? (dy - 1) * TILE + (TILE - py) : dy < 0 ? (-dy - 1) * TILE + py + 1 : 0, e = Math.hypot(ex, ey); if (e < dd) dd = e; }
-        const wx = c * TILE + px, wy = r * TILE + py, b = this._albedo(wx, wy), amb = (0.07 + 0.2 * Math.exp(-dd / 10)) * b; let R = ink[0] + (rim[0] - ink[0]) * amb, G = ink[1] + (rim[1] - ink[1]) * amb, Bl = ink[2] + (rim[2] - ink[2]) * amb;
+        const wx = c * TILE + px, wy = r * TILE + py, b = this._albedo(wx, wy, zone, st ? st[(px >> 4) + (py >> 4) * 2] : 0), amb = (0.07 + 0.2 * Math.exp(-dd / 10)) * b; let R = ink[0] + (rim[0] - ink[0]) * amb, G = ink[1] + (rim[1] - ink[1]) * amb, Bl = ink[2] + (rim[2] - ink[2]) * amb;
         for (const l of lit) { const dl = Math.hypot(l.px - wx, l.py - wy); if (dl >= LAMP_R) continue; const f = 1 - dl / LAMP_R, k = f * f * Math.exp(-dd / 22) * (0.25 + 0.75 * b) * 0.6; R += LC[0] * k; G += LC[1] * k * 0.92; Bl += LC[2] * k * 0.8; }
         d[o] = R > 255 ? 255 : R; d[o + 1] = G > 255 ? 255 : G; d[o + 2] = Bl > 255 ? 255 : Bl; } }
     g.putImageData(id, 0, 0); }
