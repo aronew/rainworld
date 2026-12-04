@@ -1,5 +1,6 @@
 // Runs inside the game page (see validate.cjs). Proves every room with the real rat: no abilities, real physics.
-// From every exit mouth it must be possible to reach every other exit mouth and everything placed in the room.
+// From every exit mouth it must be possible to reach every other exit mouth and everything placed in the room, from everything
+// placed in the room (the nest the rat wakes at, above all) every exit, and no resting place the rat can get to may be a trap.
 // States are places the rat can rest (a floor tile, a tile of pole, a tile of water); edges are found by playing
 // short scripted inputs through Player.update and seeing where the rat ends up. Where a route is missing the
 // room is repaired the way the kit repairs it, with poles along an open path, and proved again.
@@ -13,7 +14,7 @@ async (ids) => {
 
   for (const id of ids) {
     const data = g.world.rooms[id], added = { vp: [], hp: [] }, log = []; let result = null;
-    for (let iter = 0; iter < 7; iter++) {
+    for (let iter = 0; iter < 12; iter++) {
       g.enterRoom(id, null, { x: 5, y: 5 }); g.pipeRun = null; p.hidden = false; const r = g.room, W = r.w, H = r.h, N = W * H;
       for (const grp of r.groups) r.openGroup(grp, true);
       const solid = (x, y) => r.solid(x, y), wet = (x, y) => x >= 0 && y >= 0 && x < W && y < H && r.water[y * W + x] === 1;
@@ -57,18 +58,26 @@ async (ids) => {
             for (const d of [L, Rr]) { play(a, init, t => d, 2.0, 0.25); for (const up of [0, 1]) play(a, init, t => ({ ...d, up, jump: t > 0.08 }), 3.2, 0.25); play(a, init, t => ({ up: 1, jump: t > 0.08, ...(t > 0.3 ? d : H0) }), 3.2, 0.25); }
             play(a, init, t => ({ up: 1, jump: t > 0.08 }), 3.2, 0.25); } } };
       const exits = r.pipes.filter(q => q.k === 'exit'), starts = exits.map(q => arrive(q));
-      for (let h = 0; h < queue.length && h < 9000; h++) expand(queue[h]);
-      // ---- what each exit can get to ----
       const targets = r.objects.filter(o => ['bench', 'grant', 'token', 'npc', 'item', 'cache'].includes(o.k));
-      const fails = []; let reachedFirst = null;
-      exits.forEach((q, i) => { const seen = new Set(), st = []; if (starts[i] != null) { seen.add(starts[i]); st.push(starts[i]); } while (st.length) { const a = st.pop(); for (const b of edges.get(a) || []) if (!seen.has(b)) { seen.add(b); st.push(b); } }
-        const got = new Set(); for (const a of seen) for (const m of mouthsFrom.get(a) || []) got.add(m); const cells = new Set(); for (const a of seen) cells.add(a % N);
+      const at = o => { for (const dx of [0, 1, -1]) if (sup(o.x + dx, o.y) && fits(o.x + dx, o.y)) return key(G, o.x + dx, o.y); return null; }, objAt = targets.map(at);
+      for (const s0 of objAt) if (s0 != null && !done.has(s0)) { done.add(s0); queue.push(s0); }
+      let nExp = 0; for (let h = 0; h < queue.length && h < 9000; h++) { expand(queue[h]); nExp = h + 1; }
+      const closure = s0 => { const seen = new Set(), st = []; if (s0 != null) { seen.add(s0); st.push(s0); } while (st.length) { const a = st.pop(); for (const b of edges.get(a) || []) if (!seen.has(b)) { seen.add(b); st.push(b); } } const got = new Set(), cells = new Set(); for (const a of seen) { for (const m of mouthsFrom.get(a) || []) got.add(m); cells.add(a % N); } return { seen, got, cells }; };
+      // ---- what each exit can get to ----
+      const fails = [];
+      exits.forEach((q, i) => { const { got, cells } = closure(starts[i]);
         exits.forEach((b, j) => { if (j !== i && !got.has(r.pipes.indexOf(b))) fails.push({ from: i, cells, goal: [b.x, b.y], what: 'exit ' + b.to }); });
         for (const o of targets) { let ok = false; for (let dx = -1; dx <= 1 && !ok; dx++) for (let dy = -1; dy <= 1 && !ok; dy++) if (cells.has((o.y + dy) * W + o.x + dx)) ok = true; if (!ok) fails.push({ from: i, cells, goal: [o.x, o.y], what: o.k }); }
         if (starts[i] == null) fails.push({ from: i, cells, goal: null, what: 'no arrival' }); });
-      result = { id, iter, states: done.size, fails: fails.map(f => `${exits[f.from].to}>${f.what}`), added, log }; log.push(done.size + ' states; starts ' + starts.map(s => s == null ? 'null' : [Math.floor(s / N), s % N % W, (s % N / W) | 0].join('/')).join(' ') + '; ' + fails.map(f => `${exits[f.from].to}>${f.what}(${f.cells.size})`).join(' '));
+      // the way back out: from each thing placed in the room, every exit
+      targets.forEach((o, k) => { if (objAt[k] == null) return; const { got, cells } = closure(objAt[k]); exits.forEach(b => { if (!got.has(r.pipes.indexOf(b))) fails.push({ name: o.k, cells, goal: [b.x, b.y], what: 'exit ' + b.to }); }); });
+      // traps: a resting place the rat can get to and never leave
+      if (!fails.length && exits.length) { const rev = new Map(); for (const [a, bs] of edges) for (const b of bs) { let s2 = rev.get(b); if (!s2) rev.set(b, s2 = []); s2.push(a); } const ok = new Set(), st = []; for (const a of mouthsFrom.keys()) { ok.add(a); st.push(a); } while (st.length) { const b = st.pop(); for (const a of rev.get(b) || []) if (!ok.has(a)) { ok.add(a); st.push(a); } }
+        const reach = new Set(); for (const s0 of [...starts, ...objAt]) for (const a of closure(s0).seen) reach.add(a);
+        for (let h = 0; h < nExp; h++) { const a = queue[h]; if (ok.has(a) || !reach.has(a)) continue; const c = a % N, { cells } = closure(a); let best = exits[0], bd = 1e9; for (const b of exits) { const d = Math.abs(b.x - c % W) + Math.abs(b.y - ((c / W) | 0)); if (d < bd) { bd = d; best = b; } } fails.push({ name: 'trap@' + (c % W) + ',' + ((c / W) | 0), cells, goal: [best.x, best.y], what: 'exit ' + best.to }); break; } }
+      result = { id, iter, states: done.size, fails: fails.map(f => `${f.name || exits[f.from].to}>${f.what}`), added, log }; log.push(done.size + ' states; starts ' + starts.map(s => s == null ? 'null' : [Math.floor(s / N), s % N % W, (s % N / W) | 0].join('/')).join(' ') + '; ' + fails.map(f => `${f.name || exits[f.from].to}>${f.what}(${f.cells.size})`).join(' '));
       if (fails.length) { const f = fails[0], rows = []; for (let y = H - 1; y >= 0; y--) { let line = ''; for (let x = 0; x < W; x++) { const c = y * W + x; line += r.pipes.some(q => q.x === x && q.y === y) ? 'O' : solid(x, y) ? '#' : f.cells.has(c) ? (r.feat[c] & 1 ? '!' : '+') : r.feat[c] & 1 ? '|' : r.feat[c] & 2 ? '-' : r.grid[c] === 7 ? '=' : wet(x, y) ? '~' : ' '; } rows.push(String(y).padStart(3) + line); } result.map = rows.join('\n'); }
-      if (!fails.length || iter === 6) break;
+      if (!fails.length || iter === 11) break;
       // ---- repair: an open path from what the first failing exit reaches to its goal, hung with poles ----
       const f = fails.find(q => q.goal && q.cells.size) || fails[0]; if (!f.goal || !f.cells.size) break;
       const prev = new Int32Array(N).fill(-2), q = []; for (const c of f.cells) { prev[c] = -1; q.push(c); } const goal = f.goal[1] * W + f.goal[0]; let found = -1;

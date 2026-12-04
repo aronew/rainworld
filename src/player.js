@@ -223,7 +223,7 @@ export class Player {
     if (this.mode === 'hurt') { S.update(dt); return; }
     if (this.mode === 'dash') { set('Dash'); S.update(dt); return; }
     if (this.mode === 'grapple') { const ev = this.man.events.Grapple.pull_loop; S.update(dt); if (S.frame > ev[1] || S.done) { S.done = false; S.setFrame(ev[0]); } return; }
-    if (this.mode === 'climb') { set('Climb'); this.stride += Math.abs(this.climbMove || 0); S.setFrame(Math.floor(this.stride * 3.4) % 9); return; }
+    if (this.mode === 'climb') { if (this.crawl) { set('Crouch'); S.setFrame(3); return; }   /* tucked under a low ceiling at the top of a pole */ set('Climb'); this.stride += Math.abs(this.climbMove || 0); S.setFrame(Math.floor(this.stride * 3.4) % 9); return; }
     if (this.mode === 'swim') { if (this.under && Math.abs(this.vy) > 1.5 && this.vy < 0) { if (S.name !== 'Dive') set('Dive', true); S.update(dt); if (S.done) S.setFrame(7); return; } if (Math.abs(this.vx) > 0.6) { set('Swim'); S.speed = 0.6 + Math.abs(this.vx) / M.swimSpeed * 0.6; } else set('TreadWater'); S.update(dt); return; }
     if (this.wallSlide) { set('WallSlide'); S.update(dt); return; }
     if (!this.grounded) { if (this.exitT > 0) { this.exitT -= dt; if (S.name !== 'WaterExit') set('WaterExit', true); S.update(dt); return; }
