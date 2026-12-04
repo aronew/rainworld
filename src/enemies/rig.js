@@ -3,7 +3,7 @@ import { THREE, canvasTexture, lightSprite } from '../render/renderer.js';
 import { TILE } from '../config.js';
 
 const VS = `varying vec2 vUv; uniform vec4 uUV; void main(){ vUv = uv * uUV.zw + uUV.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
-const FS = `uniform sampler2D map; uniform float uFlash, uAlpha; uniform vec3 uTint, uFlashCol; varying vec2 vUv; void main(){ vec4 c = texture2D(map, vUv); if (c.a < 0.5) discard; gl_FragColor = vec4(mix(c.rgb * uTint, uFlashCol, uFlash), c.a * uAlpha); }`;
+const FS = `uniform sampler2D map; uniform float uFlash, uAlpha; uniform vec3 uTint, uFlashCol; varying vec2 vUv; void main(){ vec4 c = texture2D(map, vUv); if (c.a < 0.5) discard; vec3 k = c.rgb; float l = dot(k, vec3(0.3, 0.59, 0.11)), hi = max(k.r, max(k.g, k.b)); k = mix(vec3(l), k, 0.62) * mix(0.62, 1.0, smoothstep(0.72, 0.95, hi)); gl_FragColor = vec4(mix(k * uTint, uFlashCol, uFlash), c.a * uAlpha); }`;
 const texOf = new WeakMap();
 const tex = canvas => { let t = texOf.get(canvas); if (!t) { t = canvasTexture(canvas); texOf.set(canvas, t); } return t; };
 

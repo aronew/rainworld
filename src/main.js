@@ -7,6 +7,8 @@ import { Audio } from './audio.js';
 import { Player } from './player.js';
 import { FxPool } from './sprites.js';
 import { loadAssets, fxUrls, FX } from './assets.js';
+import { loadKits } from './art/kit.js';
+import { BIOMES } from './art/palettes.js';
 import { VIEW_TW, VIEW_TH, RAT, MOVE } from './config.js';
 import { clamp } from './util.js';
 import { Stage } from './stage.js';
@@ -18,7 +20,7 @@ class Game {
   async boot() {
     this.renderer = new Renderer(document.getElementById('game')); this.input = new Input(); this.audio = new Audio();
     const unlock = () => this.audio.unlock(); window.addEventListener('keydown', unlock); window.addEventListener('pointerdown', unlock);
-    [this.world, this.assets] = await Promise.all([fetch('data/world.json').then(r => r.json()), loadAssets()]);
+    [this.world, this.assets] = await Promise.all([fetch('data/world.json').then(r => r.json()), loadAssets(), loadKits(Object.keys(BIOMES))]);
     this.zones = Object.fromEntries(this.world.zones.map(z => [z.id, z]));
     this.fx = new FxPool(this.renderer.world, ORDER.FX); await this.fx.preload(fxUrls());
     this.save = this.loadSave(); this.debug = qs.has('debug');
