@@ -21,6 +21,7 @@ class Game {
   async boot() {
     this.renderer = new Renderer(document.getElementById('game')); this.input = new Input(); this.audio = new Audio();
     const unlock = () => this.audio.unlock(); window.addEventListener('keydown', unlock); window.addEventListener('pointerdown', unlock);
+    if (window.__packReady) await window.__packReady;   // a packed build swaps image URLs for blobs first
     [this.world, this.assets] = await Promise.all([fetch('data/world.json').then(r => r.json()), loadAssets(), loadKits(Object.keys(BIOMES)), preloadRain()]);
     this.zones = Object.fromEntries(this.world.zones.map(z => [z.id, z]));
     this.fx = new FxPool(this.renderer.world, ORDER.FX); await this.fx.preload(fxUrls());
